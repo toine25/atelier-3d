@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Notice Atelier 3D</title>
+<meta name="description" content="Notice d'utilisation d'Atelier 3D : installer, modéliser, exporter et imprimer sur une Bambu Lab.">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181c);--ink:light-dark(#16181c,#eceef2);--mute:light-dark(#5d6470,#9aa1ad);--line:light-dark(#dfe2e7,#343943);--sub:light-dark(#f2f3f5,#22262d);--acc:#2f45ff;--accs:light-dark(#e8ebff,#262c5c);--hole:#d22f4e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(5vw,16px) 64px}
+header{background:var(--acc);color:#fff}
+header .wrap{padding-top:40px;padding-bottom:36px}
+header h1{font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+header p{margin:0;max-width:600px;font-size:17px;opacity:.92}
+header a.open{display:inline-block;margin-top:18px;background:#fff;color:var(--acc);font-weight:600;padding:10px 18px;border-radius:9px;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:24px 0 8px}
+nav a{border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--ink);text-decoration:none;font-size:14px}
+nav a:hover{background:var(--sub)}
+h2{font-size:26px;letter-spacing:-.01em;line-height:1.15;margin:48px 0 12px}
+h3{font-size:18px;margin:24px 0 6px}
+p,li{max-width:70ch}
+a{color:var(--acc)}
+ol,ul{padding-left:22px}
+li{margin:4px 0}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font:13px Inter,sans-serif;background:var(--sub);white-space:nowrap}
+.btn{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:14px;font-weight:600;background:var(--sub);white-space:nowrap}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.step{border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;background:var(--bg)}
+.step b{display:block;font-size:15px}
+.step span{color:var(--mute);font-size:14px;line-height:1.4;display:block;margin-top:4px}
+.step i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-style:normal;font-weight:700;margin-bottom:8px;font-size:14px}
+.step.here{background:var(--accs);border-color:var(--acc)}
+.box{border-left:4px solid var(--acc);background:var(--sub);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.box.warn{border-color:var(--hole)}
+.box p{margin:4px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+.screen{display:grid;grid-template-columns:52px 1fr 120px;grid-template-rows:30px 150px 24px;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12px;margin:16px 0;max-width:620px}
+.screen div{display:grid;place-items:center;text-align:center;padding:4px;border:1px solid var(--line)}
+.s-top{grid-column:1/4;background:var(--sub)}.s-rail{background:var(--sub)}.s-view{background:light-dark(#e9edf3,#101216)}.s-side{background:var(--sub)}.s-stat{grid-column:1/3;background:var(--sub)}
+@media(max-width:640px){.flow{grid-template-columns:1fr 1fr}.screen{grid-template-columns:40px 1fr 80px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Notice Atelier 3D</h1>
+  <p>Atelier 3D sert à dessiner des pièces en 3D, au millimètre près, pour les imprimer ensuite. Il marche dans Chrome, sur Chromebook comme sur un ordinateur, et s'installe comme une appli.</p>
+  <a class="open" href="./">Ouvrir Atelier 3D</a>
+</div></header>
+<main class="wrap">
+<nav>
+  <a href="#installer">Installer</a><a href="#ecran">L'écran</a><a href="#formes">Formes</a><a href="#bouger">Déplacer et coter</a><a href="#trous">Trous et groupes</a><a href="#outils">Texte, esquisse, réseau, mesure</a><a href="#fichiers">Enregistrer et exporter</a><a href="#imprimer">Imprimer sur une Bambu Lab</a><a href="#raccourcis">Raccourcis</a><a href="#problemes">Problèmes</a>
+</nav>
+
+<div class="flow" aria-label="Le chemin d'une pièce">
+  <div class="step here"><i>1</i><b>Dessiner</b><span>dans Atelier 3D, cotes en mm</span></div>
+  <div class="step here"><i>2</i><b>Exporter</b><span>en fichier 3MF ou STL</span></div>
+  <div class="step"><i>3</i><b>Trancher</b><span>dans Bambu Studio : couches, supports, filament</span></div>
+  <div class="step"><i>4</i><b>Imprimer</b><span>envoi à l'imprimante par Wi‑Fi ou carte microSD</span></div>
+</div>
+<p>Atelier 3D s'occupe des étapes 1 et 2. Les étapes 3 et 4 se font dans le logiciel de l'imprimante, comme expliqué dans <a href="#imprimer">Imprimer sur une Bambu Lab</a>.</p>
+
+<h2 id="installer">Installer l'appli</h2>
+<ol>
+  <li>Ouvre <a href="https://toine25.github.io/atelier-3d/">toine25.github.io/atelier-3d</a> dans Chrome.</li>
+  <li>Clique sur <span class="btn">Installer l'appli</span> en haut à droite. Sinon, passe par l'icône d'installation dans la barre d'adresse, ou par le menu ⋮ puis « Installer Atelier 3D ».</li>
+  <li>L'appli apparaît dans le lanceur du Chromebook et s'ouvre dans sa propre fenêtre. Clic droit sur son icône dans l'étagère puis « Épingler » pour la garder sous la main.</li>
+</ol>
+<p>Après une première ouverture avec internet, elle fonctionne <b>hors ligne</b>. Les mises à jour arrivent toutes seules à la prochaine ouverture avec internet.</p>
+
+<h2 id="ecran">L'écran</h2>
+<div class="screen" aria-hidden="true">
+  <div class="s-top">Barre du haut : fichiers, annuler, grouper, aide</div>
+  <div class="s-rail">Formes</div>
+  <div class="s-view">Vue 3D et plateau de l'imprimante</div>
+  <div class="s-side">Réglages de l'objet</div>
+  <div class="s-stat">Taille, volume, poids</div>
+  <div class="s-side">Liste</div>
+</div>
+<ul>
+  <li><b>À gauche</b>, les formes à ajouter.</li>
+  <li><b>Au centre</b>, le plateau de l'imprimante. Choisis ton modèle d'imprimante en bas à gauche dans « Plateau ». Un message rouge prévient si la pièce dépasse.</li>
+  <li><b>À droite</b>, les réglages de l'objet sélectionné et, en bas, la liste de tous les objets.</li>
+  <li><b>Tout en bas</b>, la taille de la sélection, son volume et son poids estimé en PLA. C'est un maximum : avec 15 à 20 % de remplissage, compte environ un tiers de ce poids.</li>
+</ul>
+<h3>Bouger la vue</h3>
+<ul>
+  <li><b>Tourner autour</b> : glisser avec le clic gauche (un doigt sur le pavé tactile, bouton enfoncé).</li>
+  <li><b>Se décaler</b> : glisser avec le clic droit, ou <kbd>Shift</kbd> + glisser. Sur le pavé tactile : appui à deux doigts puis glisser.</li>
+  <li><b>Zoomer</b> : molette, ou glisser à deux doigts vers le haut ou le bas.</li>
+  <li>Les boutons <span class="btn">3D</span> <span class="btn">Dessus</span> <span class="btn">Face</span> <span class="btn">Droite</span> remettent la vue droite, et <span class="btn">Cadrer</span> recentre sur la sélection.</li>
+</ul>
+
+<h2 id="formes">Ajouter des formes</h2>
+<p>Clique une forme à gauche : cube, cylindre, sphère, cône, pyramide, tube, tore, rampe, prisme, dôme, texte, trou rond, trou carré ou esquisse. Elle arrive posée sur le plateau.</p>
+<p>À droite, dans <b>Dimensions de la forme</b>, tape les cotes en millimètres puis <kbd>Entrée</kbd>. Le bas de la pièce reste posé sur le plateau quand tu changes la hauteur.</p>
+<ul>
+  <li><b>Cube et cylindre</b> : « Arrondi » adoucit toutes les arêtes, « Chanfrein » les coupe en biseau. Mets 0 pour des arêtes vives.</li>
+  <li><b>Facettes</b> : plus il y en a, plus les courbes sont lisses. 48 suffit pour imprimer, 96 pour une très grosse pièce.</li>
+  <li><b>Couleur</b> : elle aide seulement à s'y retrouver à l'écran. La couleur imprimée se choisit dans Bambu Studio.</li>
+</ul>
+
+<h2 id="bouger">Déplacer, tourner, coter</h2>
+<p>Clique un objet pour le sélectionner. Des flèches apparaissent dessus.</p>
+<ul>
+  <li><span class="btn">Déplacer</span> (<kbd>G</kbd>) : tire une flèche pour glisser l'objet le long d'un axe, ou un petit carré pour le glisser à plat.</li>
+  <li><span class="btn">Tourner</span> (<kbd>R</kbd>) : tire un des cercles. La rotation avance de 15° en 15°.</li>
+  <li><span class="btn">Étirer</span> (<kbd>S</kbd>) : tire un des cubes au bout des axes.</li>
+  <li><b>Grille</b>, en bas à gauche : c'est le pas de déplacement (1 mm par défaut). Choisis « libre » pour déplacer sans pas.</li>
+  <li>Les <b>flèches du clavier</b> poussent l'objet d'un pas de grille, <kbd>Shift</kbd> + flèche de 10 pas, <kbd>PgUp</kbd> / <kbd>PgDn</kbd> en hauteur.</li>
+</ul>
+<p>Pour une précision au dixième, tape plutôt les valeurs à droite :</p>
+<ul>
+  <li><b>Taille finale</b> : la taille réelle de l'objet en X, Y et Z. Pratique pour remettre un fichier STL à la bonne dimension.</li>
+  <li><b>Position</b>, <b>Rotation</b> en degrés, <b>Échelle</b> en pourcentage.</li>
+  <li><span class="btn">Poser sur le plateau</span> (<kbd>P</kbd>) : remet le dessous de la pièce à hauteur 0. À faire avant d'exporter.</li>
+  <li><span class="btn">Centrer</span>, <span class="btn">Dupliquer</span>, <span class="btn">Miroir X / Y / Z</span>, <span class="btn">Verrouiller</span> (l'objet ne bouge plus), <span class="btn">Supprimer</span>.</li>
+</ul>
+
+<h2 id="trous">Trous, groupes et opérations</h2>
+<p>C'est là que se créent les vraies pièces : une plaque percée, un boîtier creux, un support avec une encoche.</p>
+<ol>
+  <li>Mets un objet en <b style="color:var(--hole)">Trou</b> : bouton « Trou » à droite, touche <kbd>H</kbd>, ou ajoute directement un « Trou rond » ou un « Trou carré ». Il devient rouge transparent.</li>
+  <li>Place le trou là où tu veux creuser. Il doit traverser la pièce ou rentrer dedans.</li>
+  <li>Sélectionne la pièce et le trou : clique l'un, puis <kbd>Shift</kbd> + clic sur l'autre.</li>
+  <li>Clique <span class="btn">Grouper</span> (<kbd>Ctrl</kbd>+<kbd>G</kbd>). Les solides fusionnent et les trous creusent.</li>
+</ol>
+<ul>
+  <li><span class="btn">Soustraire</span> : garde le premier objet cliqué et creuse avec tous les autres, sans avoir à les mettre en trou.</li>
+  <li><span class="btn">Intersection</span> : garde seulement la partie commune aux objets.</li>
+  <li><span class="btn">Dégrouper</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>) : récupère les morceaux pour les modifier, puis regroupe.</li>
+  <li><b>Aligner</b> : avec plusieurs objets sélectionnés, aligne-les à gauche, au centre ou à droite sur chaque axe.</li>
+</ul>
+<div class="box"><p><b>Astuce boîtier creux :</b> un cube de 60 × 40 × 30, un cube « trou » de 56 × 36 × 30 décalé de 2 mm vers le haut, on groupe : on obtient une boîte de 2 mm d'épaisseur.</p></div>
+
+<h2 id="outils">Texte, esquisse, réseau, mesure</h2>
+<h3>Texte</h3>
+<p>Ajoute « Texte », puis tape ton texte à droite (les accents marchent), sa taille et son épaisseur. Pour graver un texte, mets-le en trou et groupe-le avec la pièce. Pour l'écrire en relief, pose-le sur la pièce et groupe.</p>
+<h3>Esquisse</h3>
+<p>Pour les formes qui n'existent pas dans la liste. Clique « Esquisse » en bas de la colonne de gauche :</p>
+<ul>
+  <li>Clique dans la grille pour poser les points du contour, glisse un point pour le déplacer, double‑clic pour le supprimer. Des modèles tout prêts sont dans « Modèles… ».</li>
+  <li><b>Extrusion</b> : le contour monte de la hauteur choisie (une étoile, une équerre, une plaque découpée).</li>
+  <li><b>Révolution</b> : le contour tourne autour de l'axe rouge, comme sur un tour (un vase, un bouton, un pied). Dessine uniquement la moitié droite.</li>
+  <li><b>Lisser</b> arrondit le contour entre les points.</li>
+  <li>Pour la retoucher plus tard : sélectionne-la puis <span class="btn">Modifier l'esquisse</span>.</li>
+</ul>
+<h3>Réseau de copies</h3>
+<p>Sélectionne un objet, puis en bas à droite dans <b>Réseau de copies</b> :</p>
+<ul>
+  <li><b>En ligne</b> : un nombre de copies et un pas en mm (par exemple 5 trous tous les 10 mm).</li>
+  <li><b>En cercle</b> : un nombre de copies, un centre et un angle (par exemple 6 trous autour d'un disque). 0, 0 correspond au milieu du plateau.</li>
+</ul>
+<h3>Mesure</h3>
+<p>Clique <span class="btn">Mesurer</span> (touche <kbd>M</kbd>), puis deux points. La distance s'affiche, avec l'écart en X, Y et Z. Les points s'accrochent aux coins quand on clique près d'eux. <kbd>Échap</kbd> pour quitter.</p>
+
+<h2 id="fichiers">Enregistrer, ouvrir, exporter</h2>
+<div class="scroll"><table>
+  <tr><th>Bouton</th><th>Ce qu'il fait</th></tr>
+  <tr><td><span class="btn">Enregistrer</span></td><td>Crée un fichier projet <b>.json</b> qui garde tout, y compris les groupes pour les modifier plus tard. Le travail en cours est aussi gardé automatiquement dans l'appli.</td></tr>
+  <tr><td><span class="btn">Ouvrir / Importer</span></td><td>Rouvre un projet .json, ou ajoute un modèle <b>STL</b> ou <b>OBJ</b> téléchargé (sur MakerWorld ou Printables par exemple). On peut aussi glisser un fichier dans la vue.</td></tr>
+  <tr><td><span class="btn">Exporter</span> → 3MF</td><td>Le meilleur choix pour Bambu Studio : unités en mm et pièces séparées.</td></tr>
+  <tr><td><span class="btn">Exporter</span> → STL</td><td>Le format que toutes les trancheuses comprennent.</td></tr>
+  <tr><td><span class="btn">Exporter</span> → OBJ</td><td>Pour passer dans un autre logiciel 3D.</td></tr>
+</table></div>
+<p>L'export prend la sélection, ou tout le plateau si rien n'est sélectionné. Les trous qui ne sont groupés avec rien ne sont pas exportés.</p>
+<div class="box"><p>Si tu ouvres Atelier 3D depuis Claude et pas depuis l'appli installée, les STL et 3MF arrivent dans un fichier .zip. Ouvre-le dans l'appli Fichiers pour récupérer le modèle.</p></div>
+
+<h2 id="imprimer">Imprimer sur une Bambu Lab</h2>
+<div class="box warn"><p><b>Atelier 3D ne peut pas détecter l'imprimante ni lui envoyer l'impression.</b> Une imprimante 3D n'imprime pas un modèle 3D directement : il faut d'abord le « trancher », c'est-à-dire le découper en couches et calculer le trajet de la buse, les supports et le remplissage. C'est le rôle de Bambu Studio, qui parle aussi à l'imprimante. Un site web n'a pas le droit de se connecter lui-même à une imprimante du réseau.</p></div>
+<h3>Le plus simple : Bambu Studio sous Linux sur le Chromebook</h3>
+<p>Ça marche sur la plupart des Chromebooks avec un processeur Intel ou AMD. Sur un Chromebook à processeur ARM (MediaTek, Snapdragon), passe à la solution suivante.</p>
+<ol>
+  <li><b>Activer Linux, une seule fois</b> : Paramètres → À propos de ChromeOS → Environnement de développement Linux → Activer. Compte au moins 10 Go d'espace.</li>
+  <li><b>Installer Bambu Studio</b> : télécharge la version Linux sur le site officiel de Bambu Lab (bambulab.com, rubrique Download → Bambu Studio). Mets le fichier dans « Fichiers Linux » et suis les instructions du site. Le paquet Flatpak, quand il est proposé, est souvent le plus simple.</li>
+  <li><b>Relier l'imprimante</b> : dans Bambu Studio, connecte-toi avec le même compte Bambu Lab que l'imprimante. Elle apparaît dans l'onglet de l'imprimante (« Device » en anglais) si elle est déjà liée au compte (avec l'appli Bambu Handy sur téléphone, par exemple).</li>
+  <li><b>Imprimer</b> :
+    <ol>
+      <li>Dans Atelier 3D, <span class="btn">Exporter</span> → <b>3MF</b>.</li>
+      <li>Dans Bambu Studio, ouvre ce fichier (il est dans Téléchargements : partage ce dossier avec Linux depuis l'appli Fichiers, clic droit → « Partager avec Linux »).</li>
+      <li>Choisis le filament et la qualité, puis clique le bouton de tranchage en haut à droite (« Slice plate » en anglais).</li>
+      <li>Vérifie l'aperçu, puis clique le bouton d'impression (« Print plate »). Le fichier part en Wi‑Fi vers l'imprimante.</li>
+    </ol>
+  </li>
+</ol>
+<h3>Si le Chromebook ne peut pas faire tourner Bambu Studio</h3>
+<ul>
+  <li><b>Un autre ordinateur</b> (Windows, Mac ou Linux) avec Bambu Studio : envoie-toi le fichier 3MF (par Google Drive par exemple) et tranche depuis cet ordinateur.</li>
+  <li><b>La carte microSD</b> : tranche sur un autre ordinateur, exporte le fichier tranché depuis Bambu Studio (« Export plate sliced file »), copie-le sur la carte et lance l'impression depuis l'écran de l'imprimante.</li>
+</ul>
+<div class="box"><p><b>Avant d'exporter :</b> appuie sur <kbd>P</kbd> pour poser la pièce sur le plateau, vérifie qu'aucun message rouge ne s'affiche en bas, et pense que les parties en l'air ont besoin de supports (Bambu Studio sait les ajouter).</p></div>
+
+<h2 id="raccourcis">Raccourcis clavier</h2>
+<div class="scroll"><table>
+  <tr><th>Action</th><th>Touche</th></tr>
+  <tr><td>Déplacer / Tourner / Étirer</td><td><kbd>G</kbd> <kbd>R</kbd> <kbd>S</kbd></td></tr>
+  <tr><td>Solide ↔ trou</td><td><kbd>H</kbd></td></tr>
+  <tr><td>Poser sur le plateau</td><td><kbd>P</kbd></td></tr>
+  <tr><td>Mesurer</td><td><kbd>M</kbd></td></tr>
+  <tr><td>Cadrer la sélection</td><td><kbd>F</kbd></td></tr>
+  <tr><td>Pousser d'un pas</td><td>flèches, <kbd>PgUp</kbd>/<kbd>PgDn</kbd>, avec <kbd>Shift</kbd> ×10</td></tr>
+  <tr><td>Tout sélectionner / plusieurs objets</td><td><kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Shift</kbd>+clic</td></tr>
+  <tr><td>Grouper / Dégrouper</td><td><kbd>Ctrl</kbd>+<kbd>G</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td></tr>
+  <tr><td>Dupliquer / Copier / Coller</td><td><kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd></td></tr>
+  <tr><td>Supprimer</td><td><kbd>Suppr</kbd> ou <kbd>Retour arrière</kbd></td></tr>
+  <tr><td>Annuler / Rétablir</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td></tr>
+  <tr><td>Enregistrer / Ouvrir</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>O</kbd></td></tr>
+  <tr><td>Tout désélectionner, quitter la mesure</td><td><kbd>Échap</kbd></td></tr>
+</table></div>
+
+<h2 id="problemes">Problèmes fréquents</h2>
+<ul>
+  <li><b>Le trou ne creuse pas</b> : il faut grouper le trou avec la pièce. Seul, un trou ne fait rien.</li>
+  <li><b>« Le résultat est vide »</b> après Intersection : les formes ne se touchent pas.</li>
+  <li><b>Un groupe met du temps à se calculer</b> : baisse les « Facettes » des cylindres et sphères, ou utilise « Figer en maillage » sur un groupe terminé.</li>
+  <li><b>« Dépasse du plateau »</b> : la pièce est trop grande pour l'imprimante choisie en bas à gauche. Vérifie aussi que c'est le bon plateau.</li>
+  <li><b>Une erreur après une fausse manip</b> : <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule, jusqu'à 80 étapes.</li>
+  <li><b>Le bouton « Installer l'appli » n'apparaît pas</b> : l'appli est peut-être déjà installée (cherche-la dans le lanceur), ou passe par le menu ⋮ de Chrome.</li>
+</ul>
+</main>
+</body>
+</html>

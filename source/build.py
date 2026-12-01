@@ -24,7 +24,7 @@ man={"name":"Atelier 3D","short_name":"Atelier 3D","description":"Modeleur 3D co
  "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
  "file_handlers":[{"action":"./","accept":{"model/stl":[".stl"],"model/obj":[".obj"],"application/json":[".a3d"]}}]}
 json.dump(man,open(f'{P}/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
-files=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png']+['lib/'+k for k in libs]+['lib/addons/'+a for a in addons]
+files=['./','index.html','aide.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png']+['lib/'+k for k in libs]+['lib/addons/'+a for a in addons]
 ver=str(abs(hash(pw))%10**8)
 open(f'{P}/sw.js','w').write(f'''const C='atelier3d-{ver}', F={json.dumps(files)};
 self.addEventListener('install',e=>{{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting();}});
