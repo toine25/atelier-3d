@@ -1,0 +1,5 @@
+const C='atelier3d-31809920', F=["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "lib/three.module.js", "lib/three-mesh-bvh.js", "lib/three-bvh-csg.js", "lib/addons/controls/OrbitControls.js", "lib/addons/controls/TransformControls.js", "lib/addons/loaders/STLLoader.js", "lib/addons/loaders/OBJLoader.js", "lib/addons/utils/BufferGeometryUtils.js", "lib/addons/geometries/ConvexGeometry.js", "lib/addons/math/ConvexHull.js", "lib/addons/geometries/TextGeometry.js", "lib/addons/loaders/FontLoader.js"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
+ e.respondWith(fetch(e.request).then(r=>{if(r.ok&&new URL(e.request.url).origin===location.origin){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));}return r;}).catch(()=>caches.match(e.request,{ignoreSearch:true})));});

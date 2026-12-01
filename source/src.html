@@ -1,0 +1,1009 @@
+<title>Atelier 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, an atelier bench for 3D printing
+   IDEA the print bed itself: a lit build plate seen from above, tools around it
+   PICTURE the live 3D viewport filling the screen
+   COLOUR white panels, graphite ink, ultramarine accent, filament colours for parts
+   TYPE Inter for everything, compact
+   LAYOUT bar on top, shapes rail left, viewport centre, properties right; phone: viewport then panel stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181c);--panel:light-dark(#ffffff,#1d2026);--sub:light-dark(#f2f3f5,#262a31);--line:light-dark(#dfe2e7,#343943);--ink:light-dark(#16181c,#eceef2);--mute:light-dark(#5d6470,#9aa1ad);--acc:#2f45ff;--accs:light-dark(#e8ebff,#262c5c);--hole:#d22f4e;--warn:#c2410c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+#app{display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:64px 1fr 290px;grid-template-areas:"top top top" "rail view side" "stat stat side";height:100%;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#top{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+#top h1{font-size:16px;font-weight:700;margin:0 10px 0 2px;letter-spacing:-.01em;white-space:nowrap}
+.sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.b{border:1px solid transparent;background:none;border-radius:7px;padding:6px 9px;cursor:pointer;white-space:nowrap;min-height:32px}
+.b:hover{background:var(--sub)}
+.b:active{background:var(--accs)}
+.b:focus-visible,.tool:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.b:disabled{opacity:.35;cursor:default;background:none}
+.b.on{background:var(--accs);color:var(--acc);font-weight:600}
+.b.pri{background:var(--acc);color:#fff}
+#rail{grid-area:rail;border-right:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:6px 4px;display:flex;flex-direction:column;gap:2px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;border-radius:8px;padding:6px 2px;cursor:pointer;font-size:11px;color:var(--mute)}
+.tool:hover{background:var(--sub);color:var(--ink)}
+.tool svg{width:30px;height:30px}
+.tool.hole svg{color:var(--hole)}
+#view{grid-area:view;position:relative;overflow:hidden;background:light-dark(#e9edf3,#101216)}
+#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.float{position:absolute;display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#gz{top:10px;left:10px}
+#cams{top:10px;right:10px}
+#snapbox{bottom:10px;left:10px;align-items:center;padding:3px 8px;gap:6px}
+#snapbox select{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:3px}
+#drop{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 18%,transparent);border:3px dashed var(--acc);font-size:18px;font-weight:600;color:var(--acc)}
+#stat{grid-area:stat;display:flex;flex-wrap:wrap;gap:4px 18px;padding:6px 12px;border-top:1px solid var(--line);background:var(--panel);color:var(--mute);font-variant-numeric:tabular-nums}
+#stat b{color:var(--ink);font-weight:600}
+#stat .w{color:var(--warn);font-weight:600}
+#side{grid-area:side;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:10px 12px 20px}
+#side h2{font-size:12px;font-weight:600;color:var(--mute);margin:14px 0 6px}
+#side h2:first-child{margin-top:2px}
+.row{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:6px;margin:4px 0}
+.row>label{color:var(--mute)}
+.xyz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.f{position:relative}
+.f>span{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;pointer-events:none}
+.f>input[type=number]{padding-left:18px}
+.fx>span{color:#e0484d}.fy>span{color:#2e9d4f}.fz>span{color:#2f6bff}
+input[type=number],input[type=text]{width:100%;border:1px solid var(--line);border-radius:6px;padding:5px 6px;background:var(--bg);font-variant-numeric:tabular-nums}
+input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{flex:1;border:0;background:none;padding:5px;cursor:pointer}
+.seg button.on{background:var(--accs);color:var(--acc);font-weight:600}
+.seg button.on.h{background:color-mix(in srgb,var(--hole) 16%,transparent);color:var(--hole)}
+.sw{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.sw button{width:22px;height:22px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw input{width:28px;height:26px;border:0;padding:0;background:none}
+.acts{display:flex;flex-wrap:wrap;gap:4px}
+.acts .b{border-color:var(--line);font-size:12px;padding:5px 8px;min-height:30px}
+#list{display:flex;flex-direction:column;gap:1px}
+.it{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;cursor:pointer}
+.it:hover{background:var(--sub)}
+.it.sel{background:var(--accs)}
+.it i{width:12px;height:12px;border-radius:3px}
+.it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it button{border:0;background:none;cursor:pointer;color:var(--mute);padding:0 2px}
+.empty{color:var(--mute);padding:6px 0}
+.note{color:var(--mute);font-size:12px;margin:6px 0}
+.menu{position:absolute;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column;min-width:220px}
+.menu .b{text-align:left}
+.menu small{color:var(--mute);display:block}
+#toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-weight:500;z-index:30;max-width:90vw}
+#help{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:40;padding:16px}
+#help>div{background:var(--panel);border-radius:12px;padding:18px 22px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+#help table{border-collapse:collapse;width:100%}
+#help td{padding:4px 6px;border-bottom:1px solid var(--line)}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font:12px Inter,sans-serif;background:var(--sub);white-space:nowrap}
+#hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--mute);pointer-events:none;font-size:14px}
+#sk{position:fixed;inset:0;background:rgba(10,12,20,.45);display:grid;place-items:center;z-index:35;padding:12px}
+.skwin{background:var(--panel);border-radius:14px;width:min(980px,100%);height:min(720px,100%);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.skbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.skbar h3{margin:0 8px 0 4px;font-size:16px}
+.skbar input[type=number]{width:74px}
+.skbar select{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:4px}
+#sksvg{width:100%;height:100%;background:var(--bg);touch-action:none;cursor:crosshair;display:block}
+.skfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line)}
+.skfoot .note{margin:0}
+#mlabel{position:absolute;transform:translate(-50%,-130%);background:var(--ink);color:var(--bg);padding:4px 8px;border-radius:6px;font-weight:600;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+#mlabel small{display:block;font-weight:400;opacity:.8}
+#mhelp{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:8px;pointer-events:none}
+@media(max-width:860px){#app{grid-template-columns:56px 1fr;grid-template-rows:auto minmax(320px,58vh) auto 1fr;grid-template-areas:"top top" "rail view" "stat stat" "side side";height:auto;min-height:100%}body{overflow:auto}#side{border-left:0;border-top:1px solid var(--line)}#top h1{width:100%}#cams{top:52px;left:10px;right:auto}#snapbox{flex-wrap:wrap;right:10px}}
+</style>
+
+<div id="app">
+  <div id="top">
+    <h1>Atelier 3D</h1>
+    <button class="b" id="bNew" title="Nouveau projet">Nouveau</button>
+    <button class="b" id="bOpen" title="Ouvrir un projet, un STL ou un OBJ (Ctrl+O)">Ouvrir / Importer</button>
+    <button class="b" id="bSave" title="Enregistrer le projet (Ctrl+S)">Enregistrer</button>
+    <button class="b pri" id="bExport" title="Exporter pour l'impression">Exporter ▾</button>
+    <span class="sep"></span>
+    <button class="b" id="bUndo" title="Annuler (Ctrl+Z)">↶</button>
+    <button class="b" id="bRedo" title="Rétablir (Ctrl+Y)">↷</button>
+    <span class="sep"></span>
+    <button class="b" id="bGroup" title="Fusionner les solides et percer avec les trous (Ctrl+G)">Grouper</button>
+    <button class="b" id="bSub" title="Retirer les autres objets du premier sélectionné">Soustraire</button>
+    <button class="b" id="bInter" title="Garder uniquement la partie commune">Intersection</button>
+    <button class="b" id="bUngroup" title="Dégrouper (Ctrl+Shift+G)">Dégrouper</button>
+    <span class="sep"></span>
+    <button class="b" id="bHelp" title="Raccourcis">?</button>
+    <button class="b pri" id="bInstall" hidden>Installer l'appli</button>
+  </div>
+  <div id="rail"></div>
+  <div id="view">
+    <div id="hint" hidden>Choisis une forme à gauche<br>ou glisse un fichier STL ici</div>
+    <div class="float" id="gz">
+      <button class="b on" data-m="translate" title="Déplacer (G)">Déplacer</button>
+      <button class="b" data-m="rotate" title="Tourner (R)">Tourner</button>
+      <button class="b" data-m="scale" title="Étirer (S)">Étirer</button>
+    </div>
+    <div class="float" id="cams">
+      <button class="b" data-v="iso" title="Vue 3D">3D</button>
+      <button class="b" data-v="top" title="Vue de dessus">Dessus</button>
+      <button class="b" data-v="front" title="Vue de face">Face</button>
+      <button class="b" data-v="right" title="Vue de droite">Droite</button>
+      <button class="b" data-v="fit" title="Cadrer (F)">Cadrer</button>
+      <button class="b" id="bMeasure" title="Mesurer entre deux points (M)">Mesurer</button>
+    </div>
+    <div class="float" id="snapbox">
+      <label for="snap">Grille</label>
+      <select id="snap"><option value="0">libre</option><option value="0.1">0,1 mm</option><option value="0.5">0,5 mm</option><option value="1" selected>1 mm</option><option value="2">2 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select>
+      <label for="bed">Plateau</label>
+      <select id="bed"><option value="180,180,180">Bambu A1 mini (180×180×180)</option><option value="256,256,256" selected>Bambu A1 / P1S / X1C (256×256×256)</option><option value="325,320,325">Bambu H2D (325×320×325)</option><option value="220,220,250">220×220×250</option><option value="250,210,220">250×210×220</option><option value="300,300,400">300×300×400</option></select>
+      <button class="b" id="bWire" title="Filaire">Filaire</button>
+    </div>
+    <div id="mlabel" hidden></div>
+    <div id="mhelp" hidden>Clique deux points pour mesurer. Échap pour quitter.</div>
+    <div id="drop" hidden>Dépose ton fichier STL, OBJ ou projet</div>
+  </div>
+  <div id="stat"></div>
+  <div id="side"></div>
+</div>
+<input type="file" id="file" accept=".stl,.obj,.json,.a3d" multiple hidden>
+<div id="toast" hidden></div>
+<div id="sk" hidden><div class="skwin">
+  <div class="skbar">
+    <h3>Esquisse</h3>
+    <div class="seg"><button data-skm="ext" class="on">Extrusion</button><button data-skm="rev">Révolution</button></div>
+    <label id="skhL">Hauteur <input type="number" id="skh" value="10" min="0.1" step="any"> mm</label>
+    <label><input type="checkbox" id="sksm"> Lisser</label>
+    <label>Zone <select id="skz"><option value="25">50 mm</option><option value="50" selected>100 mm</option><option value="100">200 mm</option></select></label>
+    <select id="skpre"><option value="">Modèles…</option><option value="star">Étoile</option><option value="hex">Hexagone</option><option value="l">Équerre</option><option value="heart">Cœur</option><option value="vase">Profil de vase (révolution)</option><option value="knob">Bouton rond (révolution)</option></select>
+    <button class="b" id="skundo">Retirer le dernier point</button>
+    <button class="b" id="skclear">Tout effacer</button>
+  </div>
+  <svg id="sksvg"></svg>
+  <div class="skfoot">
+    <p class="note" id="sknote"></p>
+    <div style="display:flex;gap:6px"><button class="b" id="skcancel">Annuler</button><button class="b pri" id="skok">Créer la forme</button></div>
+  </div>
+</div></div>
+<div id="help" hidden><div>
+  <h2 style="margin:0 0 10px;font-size:20px">Raccourcis</h2>
+  <table>
+    <tr><td>Tourner la vue</td><td>clic gauche glissé (ou un doigt)</td></tr>
+    <tr><td>Décaler la vue</td><td>clic droit glissé, <kbd>Shift</kbd>+glisser, ou deux doigts</td></tr>
+    <tr><td>Zoom</td><td>molette, glisser à deux doigts sur le pavé, pincer</td></tr>
+    <tr><td>Sélection multiple</td><td><kbd>Shift</kbd>+clic, <kbd>Ctrl</kbd>+<kbd>A</kbd> tout</td></tr>
+    <tr><td>Déplacer / Tourner / Étirer</td><td><kbd>G</kbd> <kbd>R</kbd> <kbd>S</kbd></td></tr>
+    <tr><td>Pousser d'un pas de grille</td><td>flèches, <kbd>PgUp</kbd>/<kbd>PgDn</kbd> en hauteur, <kbd>Shift</kbd> ×10</td></tr>
+    <tr><td>Poser sur le plateau</td><td><kbd>P</kbd></td></tr>
+    <tr><td>Solide ↔ trou</td><td><kbd>H</kbd></td></tr>
+    <tr><td>Dupliquer / Supprimer</td><td><kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Suppr</kbd> ou <kbd>Retour arrière</kbd></td></tr>
+    <tr><td>Copier / Coller</td><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd></td></tr>
+    <tr><td>Grouper / Dégrouper</td><td><kbd>Ctrl</kbd>+<kbd>G</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td></tr>
+    <tr><td>Annuler / Rétablir</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td></tr>
+    <tr><td>Mesurer</td><td><kbd>M</kbd></td></tr>
+    <tr><td>Cadrer la sélection</td><td><kbd>F</kbd></td></tr>
+    <tr><td>Enregistrer / Ouvrir</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>O</kbd></td></tr>
+  </table>
+  <p class="note">Un <b>trou</b> (rouge transparent) ne perce un objet qu'une fois groupé avec lui. Le projet est gardé automatiquement dans ce navigateur ; « Enregistrer » crée un fichier à garder.</p>
+  <button class="b pri" id="bHelpClose">Fermer</button>
+</div></div>
+
+<script type="application/json" id="fontdata">/*FONT*/</script>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js",
+  "three-bvh-csg":"https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.16/build/index.module.js"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {TransformControls} from 'three/addons/controls/TransformControls.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {ConvexGeometry} from 'three/addons/geometries/ConvexGeometry.js';
+import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
+import {FontLoader} from 'three/addons/loaders/FontLoader.js';
+import {Brush, Evaluator, ADDITION, SUBTRACTION, INTERSECTION} from 'three-bvh-csg';
+
+const $ = s => document.querySelector(s);
+const D2R = Math.PI/180;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2 = v => Math.round(v*100)/100;
+const fmt = v => r2(v).toLocaleString('fr-FR');
+const FIL = ['#2f45ff','#e0484d','#f2b705','#2e9d4f','#ff7a1a','#8b5cf6','#16181c','#f4f4f2','#9aa1ad','#00a3c4'];
+
+/* ---------- Formes de base (unités : mm, axe Z vers le haut) ---------- */
+const zup = g => g.rotateX(Math.PI/2);
+const PRIMS = {
+  box:{n:'Cube',p:{w:20,d:20,h:20,ra:0,ch:0},l:{w:'Largeur',d:'Profondeur',h:'Hauteur',ra:'Arrondi',ch:'Chanfrein'},g:boxGeo},
+  cyl:{n:'Cylindre',p:{r:10,h:20,seg:48,ra:0,ch:0},l:{r:'Rayon',h:'Hauteur',seg:'Facettes',ra:'Arrondi',ch:'Chanfrein'},g:cylGeo},
+  sphere:{n:'Sphère',p:{r:10,seg:40},l:{r:'Rayon',seg:'Facettes'},g:p=>new THREE.SphereGeometry(p.r,p.seg,Math.max(6,p.seg>>1)).rotateX(Math.PI/2)},
+  cone:{n:'Cône',p:{r1:10,r2:0,h:20,seg:48},l:{r1:'Rayon bas',r2:'Rayon haut',h:'Hauteur',seg:'Facettes'},g:p=>zup(new THREE.CylinderGeometry(p.r2,p.r1,p.h,p.seg))},
+  pyr:{n:'Pyramide',p:{c:20,h:20},l:{c:'Côté',h:'Hauteur'},g:p=>zup(new THREE.ConeGeometry(p.c/Math.SQRT2,p.h,4).rotateY(Math.PI/4))},
+  tube:{n:'Tube',p:{r:10,e:2,h:20,seg:48},l:{r:'Rayon ext.',e:'Épaisseur',h:'Hauteur',seg:'Facettes'},g:p=>{
+    const s=new THREE.Shape().absarc(0,0,p.r,0,Math.PI*2,false), hr=Math.max(.1,p.r-p.e);
+    s.holes.push(new THREE.Path().absarc(0,0,hr,0,Math.PI*2,true));
+    return new THREE.ExtrudeGeometry(s,{depth:p.h,bevelEnabled:false,curveSegments:p.seg}).translate(0,0,-p.h/2)}},
+  torus:{n:'Tore',p:{R:15,r:4,seg:64},l:{R:'Rayon',r:'Épaisseur',seg:'Facettes'},g:p=>new THREE.TorusGeometry(p.R,p.r,Math.max(8,p.seg>>2),p.seg)},
+  wedge:{n:'Rampe',p:{w:20,d:20,h:20},l:{w:'Largeur',d:'Profondeur',h:'Hauteur'},g:p=>{
+    const s=new THREE.Shape([new THREE.Vector2(-p.w/2,-p.h/2),new THREE.Vector2(p.w/2,-p.h/2),new THREE.Vector2(-p.w/2,p.h/2)]);
+    return new THREE.ExtrudeGeometry(s,{depth:p.d,bevelEnabled:false}).rotateX(Math.PI/2).translate(0,p.d/2,0)}},
+  prism:{n:'Prisme',p:{r:10,h:20,seg:6},l:{r:'Rayon',h:'Hauteur',seg:'Côtés'},g:p=>zup(new THREE.CylinderGeometry(p.r,p.r,p.h,Math.max(3,p.seg)))},
+  text:{n:'Texte',p:{txt:'Atelier',sz:10,h:3},l:{txt:'Texte',sz:'Taille',h:'Épaisseur'},g:p=>{
+    const g=new TextGeometry(String(p.txt||'').trim()||'?',{font:font(),size:Math.max(.5,p.sz),height:Math.max(.1,p.h),curveSegments:5,bevelEnabled:false});
+    g.computeBoundingBox(); const c=g.boundingBox.getCenter(new THREE.Vector3()); return g.translate(-c.x,-c.y,-c.z)}},
+  sketch:{n:'Esquisse',hide:1,p:{pts:[[0,0],[20,0],[20,10],[0,10]],mode:'ext',h:10,seg:64,smooth:0},l:{h:'Hauteur',seg:'Facettes'},g:sketchGeo},
+  hemi:{n:'Dôme',p:{r:10,seg:40},l:{r:'Rayon',seg:'Facettes'},g:p=>{
+    const pts=[];const n=Math.max(4,p.seg>>2);for(let i=0;i<=n;i++){const a=i/n*Math.PI/2;pts.push(new THREE.Vector2(Math.cos(a)*p.r,Math.sin(a)*p.r))}
+    pts.unshift(new THREE.Vector2(0,0));
+    return zup(new THREE.LatheGeometry(pts,p.seg)).translate(0,0,-p.r/2)}},
+};
+let FONT = null;
+function font(){ return FONT || (FONT = new FontLoader().parse(JSON.parse(document.getElementById('fontdata').textContent))); }
+const V3 = (x,y,z) => new THREE.Vector3(x,y,z);
+function boxGeo(p){
+  const m = Math.min(p.w,p.d,p.h)/2 - .01, ra = Math.min(p.ra||0, m), ch = Math.min(p.ch||0, m), pts = [];
+  if (ra > 0){ // enveloppe de 8 sphères = cube arrondi exact
+    const n = 8;
+    for (const sx of [-1,1]) for (const sy of [-1,1]) for (const sz of [-1,1])
+      for (let i=0;i<=n;i++) for (let j=0;j<=n;j++){ const a=i/n*Math.PI/2, b=j/n*Math.PI/2;
+        pts.push(V3(sx*(p.w/2-ra+ra*Math.cos(a)*Math.cos(b)), sy*(p.d/2-ra+ra*Math.cos(a)*Math.sin(b)), sz*(p.h/2-ra+ra*Math.sin(a)))); }
+    return smooth(new ConvexGeometry(pts));
+  }
+  if (ch > 0){
+    for (const sx of [-1,1]) for (const sy of [-1,1]) for (const sz of [-1,1]){ const x=sx*p.w/2, y=sy*p.d/2, z=sz*p.h/2;
+      pts.push(V3(x-sx*ch,y,z), V3(x,y-sy*ch,z), V3(x,y,z-sz*ch)); }
+    return new ConvexGeometry(pts);
+  }
+  return new THREE.BoxGeometry(p.w,p.d,p.h);
+}
+function cylGeo(p){
+  const m = Math.min(p.r, p.h/2) - .01, ra = Math.min(p.ra||0, m), ch = Math.min(p.ch||0, m);
+  if (!(ra > 0) && !(ch > 0)) return zup(new THREE.CylinderGeometry(p.r,p.r,p.h,p.seg));
+  const prof = [];
+  if (ra > 0){ const n = 8; for (let i=0;i<=n;i++){ const t=i/n*Math.PI/2; prof.push([p.r-ra+ra*Math.cos(t), p.h/2-ra+ra*Math.sin(t)]); } }
+  else prof.push([p.r, p.h/2-ch], [p.r-ch, p.h/2]);
+  const pts = [];
+  for (let i=0;i<p.seg;i++){ const a=i/p.seg*Math.PI*2, c=Math.cos(a), s=Math.sin(a);
+    for (const [r,z] of prof){ pts.push(V3(r*c,r*s,z), V3(r*c,r*s,-z)); } }
+  return ra > 0 ? smooth(new ConvexGeometry(pts)) : new ConvexGeometry(pts);
+}
+function smooth(g){ g.deleteAttribute('normal'); g = mergeVertices(g, 1e-4); g.computeVertexNormals(); return g; }
+function sketchGeo(p){
+  let pts = (p.pts||[]).map(([x,y]) => new THREE.Vector2(x,y));
+  if (pts.length < 3) return new THREE.BoxGeometry(1,1,1);
+  if (p.smooth){ const c = new THREE.SplineCurve([...pts, pts[0]]); pts = c.getSpacedPoints(Math.max(24, pts.length*10)); pts.pop(); }
+  let g;
+  if (p.mode === 'rev'){
+    const q = pts.map(v => new THREE.Vector2(Math.max(0, v.x), v.y)); q.push(q[0].clone());
+    g = zup(new THREE.LatheGeometry(q, Math.max(3, p.seg|0)));
+  } else {
+    const sh = new THREE.Shape(pts);
+    g = new THREE.ExtrudeGeometry(sh, {depth:Math.max(.1,p.h), bevelEnabled:false, curveSegments:12});
+  }
+  g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3());
+  return p.mode === 'rev' ? g.translate(0,0,-c.z) : g.translate(-c.x,-c.y,-c.z);
+}
+const ICON = {
+  box:'<path d="M6 10l9-5 9 5v11l-9 5-9-5z M6 10l9 5 9-5 M15 15v11" />',
+  cyl:'<ellipse cx="15" cy="8" rx="8" ry="3"/><path d="M7 8v14c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/>',
+  sphere:'<circle cx="15" cy="15" r="10"/><ellipse cx="15" cy="15" rx="10" ry="3.5"/>',
+  cone:'<path d="M15 4L7 23c0 1.7 3.6 3 8 3s8-1.3 8-3z"/><path d="M7 23c0-1.7 3.6-3 8-3s8 1.3 8 3"/>',
+  pyr:'<path d="M15 4L5 21l9 5 11-6z M15 4l-1 22"/>',
+  tube:'<ellipse cx="15" cy="8" rx="8" ry="3"/><ellipse cx="15" cy="8" rx="4.5" ry="1.6"/><path d="M7 8v14c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/>',
+  torus:'<ellipse cx="15" cy="15" rx="11" ry="7"/><ellipse cx="15" cy="14" rx="5" ry="2.2"/>',
+  wedge:'<path d="M5 22l7 4h13l-7-4z M5 22V8l7 4v14 M5 8l13 14 M12 12l13 14"/>',
+  prism:'<path d="M9 6h12l4 4-4 4H9l-4-4z M5 10v12l4 4h12l4-4V10 M9 14v12 M21 14v12"/>',
+  hemi:'<path d="M5 21a10 10 0 0 1 20 0"/><ellipse cx="15" cy="21" rx="10" ry="3.5"/>',
+  text:'<path d="M7 7h16M15 7v17M11 24h8"/>',
+  sketch:'<path d="M5 24l3-9 7-3 9 4-4 8z"/><circle cx="5" cy="24" r="1.5"/><circle cx="8" cy="15" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="24" cy="16" r="1.5"/><circle cx="20" cy="24" r="1.5"/>',
+};
+const svgIcon = k => `<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${ICON[k]}</svg>`;
+
+/* ---------- Document, maillages, historique ---------- */
+let doc = {v:1, objs:[], next:1};
+const meshStore = new Map();   // clé -> Float32Array des positions (triangles)
+let sel = [];                  // ids sélectionnés, le premier = principal
+let clip = null;
+const uid = () => doc.next++;
+const find = id => doc.objs.find(o => o.id === id);
+
+function newNode(type){
+  const P = PRIMS[type], n = doc.objs.length;
+  const g = P.g(P.p); g.computeBoundingBox();
+  const h = g.boundingBox.max.z - g.boundingBox.min.z;
+  return {id:uid(), name:P.n+' '+(doc.objs.filter(o=>o.type===type).length+1), type, prm:{...P.p},
+    p:[(n%5)*28-56, Math.floor(n/5)%4*28-28, h/2], r:[0,0,0], s:[1,1,1], c:FIL[n%FIL.length], hole:false};
+}
+
+const hist = []; let hi = -1;
+const snap = () => JSON.stringify({doc, sel});
+function commit(){
+  const s = snap();
+  if (hist[hi] === s) return;
+  hist.splice(hi+1); hist.push(s); if (hist.length > 80) hist.shift(); hi = hist.length-1;
+  autosave(); sync();
+}
+function restore(s){ const o = JSON.parse(s); doc = o.doc; sel = o.sel.filter(id => find(id)); sync(); autosave(); }
+function undo(){ if (hi > 0) restore(hist[--hi]); }
+function redo(){ if (hi < hist.length-1) restore(hist[++hi]); }
+
+/* ---------- base64 <-> Float32Array ---------- */
+function f32ToB64(a){ const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
+function b64ToF32(b){ const s = atob(b), u = new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return new Float32Array(u.buffer); }
+function usedKeys(list = doc.objs, out = new Set()){ for (const o of list){ if (o.geo) out.add(o.geo); if (o.kids) usedKeys(o.kids, out); } return out; }
+function serialize(){ const meshes = {}; for (const k of usedKeys()) if (meshStore.has(k)) meshes[k] = f32ToB64(meshStore.get(k)); return JSON.stringify({app:'atelier3d', doc, meshes}); }
+function load(json){
+  const o = JSON.parse(json); if (!o.doc || !Array.isArray(o.doc.objs)) throw new Error('format');
+  for (const [k,b] of Object.entries(o.meshes||{})) meshStore.set(k, b64ToF32(b));
+  return o.doc;
+}
+function autosave(){ try { localStorage.setItem('atelier3d', serialize()); } catch(e){} }
+
+/* ---------- Géométrie : formes, maillages, groupes (CSG) ---------- */
+const csg = new Evaluator(); csg.attributes = ['position','normal']; csg.useGroups = false;
+const cache = new Map();
+const keyOf = n => JSON.stringify([n.type, n.prm, n.geo, n.op, n.hole, n.kids && n.kids.map(k => [keyOf(k), k.p, k.r, k.s])]);
+function clean(g){
+  if (g.index) g = g.toNonIndexed();
+  for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a);
+  if (!g.attributes.normal) g.computeVertexNormals();
+  if (signedVol(g.attributes.position.array) < 0) flip(g);
+  g.clearGroups(); return g;
+}
+function signedVol(a){ let v = 0; for (let i=0;i<a.length;i+=9) v += (a[i]*(a[i+4]*a[i+8]-a[i+5]*a[i+7]) - a[i+1]*(a[i+3]*a[i+8]-a[i+5]*a[i+6]) + a[i+2]*(a[i+3]*a[i+7]-a[i+4]*a[i+6]))/6; return v; }
+function flip(g, normalsToo = true){
+  for (const name of ['position','normal']){ const at = g.attributes[name]; if (!at) continue; const a = at.array;
+    for (let i=0;i<a.length;i+=9) for (let j=0;j<3;j++){ const t=a[i+3+j]; a[i+3+j]=a[i+6+j]; a[i+6+j]=t; }
+    if (name === 'normal' && normalsToo) for (let i=0;i<a.length;i++) a[i] = -a[i]; at.needsUpdate = true; }
+}
+function matOf(n){ return new THREE.Matrix4().compose(new THREE.Vector3(...n.p), new THREE.Quaternion().setFromEuler(new THREE.Euler(n.r[0]*D2R,n.r[1]*D2R,n.r[2]*D2R)), new THREE.Vector3(...n.s)); }
+function baked(n, m = matOf(n)){
+  const g = geoOf(n).clone().applyMatrix4(m);
+  if (m.determinant() < 0) flip(g, false); // miroir : on remet les faces dans le bon sens
+  return g;
+}
+function geoOf(n){
+  const k = keyOf(n), c = cache.get(n.id);
+  if (c && c.k === k) return c.g;
+  let g;
+  if (PRIMS[n.type]) g = clean(PRIMS[n.type].g(n.prm));
+  else if (n.type === 'mesh'){ g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute((meshStore.get(n.geo) || new Float32Array(9)).slice(), 3)); g.computeVertexNormals(); }
+  else if (n.type === 'group') g = groupGeo(n);
+  g.computeBoundingBox(); g.computeBoundingSphere();
+  if (c) c.g.dispose();
+  cache.set(n.id, {k, g}); return g;
+}
+function groupGeo(n){
+  let solids = [], holes = [];
+  for (const k of n.kids){ const b = new Brush(baked(k)); b.updateMatrixWorld(); (k.hole ? holes : solids).push(b); }
+  if (!solids.length){ solids = holes; holes = []; }
+  if (!solids.length) return new THREE.BufferGeometry();
+  try {
+    let res = solids[0];
+    for (let i=1;i<solids.length;i++) res = csg.evaluate(res, solids[i], n.op === 'inter' ? INTERSECTION : ADDITION);
+    for (const h of holes) res = csg.evaluate(res, h, SUBTRACTION);
+    return clean(res.geometry);
+  } catch(e){ console.error(e); toast('Opération booléenne impossible sur ces formes'); return clean(solids[0].geometry); }
+}
+
+/* ---------- Scène 3D ---------- */
+const view = $('#view');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 5000);
+camera.up.set(0,0,1);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-120,-200,300); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, .5); fill.position.set(200,150,80); scene.add(fill);
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping = true; orbit.dampingFactor = .15; orbit.screenSpacePanning = true;
+orbit.mouseButtons = {LEFT:THREE.MOUSE.ROTATE, MIDDLE:THREE.MOUSE.DOLLY, RIGHT:THREE.MOUSE.PAN};
+const tc = new TransformControls(camera, renderer.domElement);
+tc.setTranslationSnap(1); tc.setRotationSnap(15*D2R); tc.setSize(.9);
+scene.add(tc);
+const pivot = new THREE.Object3D(); scene.add(pivot);
+const selBox = new THREE.Box3Helper(new THREE.Box3(), 0x2f45ff); selBox.visible = false; scene.add(selBox);
+const world = new THREE.Group(); scene.add(world);
+let bed = [256,256,256], bedGroup = null, wire = false, need = true;
+
+function buildBed(){
+  if (bedGroup){ scene.remove(bedGroup); bedGroup.traverse(o => o.geometry && o.geometry.dispose()); }
+  bedGroup = new THREE.Group();
+  const [X,Y,Z] = bed, x0=-X/2, y0=-Y/2;
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(X,Y), new THREE.MeshBasicMaterial({color:dark()?0x22262d:0xffffff, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1}));
+  plate.position.z = -0.01; bedGroup.add(plate);
+  const minor = [], major = [];
+  for (let x=0; x<=X+1e-6; x+=10) (Math.round(x)%50===0 ? major : minor).push(x0+x,y0,0, x0+x,y0+Y,0);
+  for (let y=0; y<=Y+1e-6; y+=10) (Math.round(y)%50===0 ? major : minor).push(x0,y0+y,0, x0+X,y0+y,0);
+  const lines = (arr, col) => { const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr,3)); return new THREE.LineSegments(g, new THREE.LineBasicMaterial({color:col})); };
+  bedGroup.add(lines(minor, dark()?0x30353e:0xe4e7ec), lines(major, dark()?0x464c58:0xc3c8d1));
+  bedGroup.add(lines([0,0,.02, 20,0,.02], 0xe0484d), lines([0,0,.02, 0,20,.02], 0x2e9d4f), lines([0,0,.02, 0,0,20], 0x2f6bff));
+  const vol = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(X,Y,Z)), new THREE.LineBasicMaterial({color:dark()?0x3a404b:0xc9ced8, transparent:true, opacity:.6}));
+  vol.position.z = Z/2; bedGroup.add(vol);
+  scene.add(bedGroup);
+  scene.background = new THREE.Color(dark()?0x101216:0xe9edf3);
+  need = true;
+}
+function dark(){ const t = document.documentElement.dataset.theme; return t ? t==='dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+
+const meshes = new Map();
+const holeMat = new THREE.MeshStandardMaterial({color:0xd22f4e, transparent:true, opacity:.32, depthWrite:false, roughness:.6});
+function sync(){
+  const seen = new Set();
+  for (const n of doc.objs){
+    seen.add(n.id);
+    let m = meshes.get(n.id);
+    if (!m){ m = new THREE.Mesh(undefined, new THREE.MeshStandardMaterial({roughness:.55, metalness:.02})); m.userData.id = n.id; world.add(m); meshes.set(n.id, m); }
+    m.geometry = geoOf(n);
+    m.position.set(...n.p); m.rotation.set(n.r[0]*D2R, n.r[1]*D2R, n.r[2]*D2R); m.scale.set(...n.s);
+    const isSel = sel.includes(n.id);
+    if (n.hole){ m.material = holeMat; m.renderOrder = 2; }
+    else {
+      if (m.material === holeMat) m.material = new THREE.MeshStandardMaterial({roughness:.55, metalness:.02});
+      m.material.color.set(n.c); m.material.emissive.set(isSel ? 0x2f45ff : 0x000000); m.material.emissiveIntensity = isSel ? .22 : 0; m.material.wireframe = wire; m.renderOrder = 0;
+    }
+    m.visible = !n.hidden;
+  }
+  for (const [id,m] of meshes) if (!seen.has(id)){ world.remove(m); if (m.material !== holeMat) m.material.dispose(); meshes.delete(id); cache.delete(id); }
+  sel = sel.filter(id => find(id));
+  placePivot(); renderSide(); renderStat(); updateButtons();
+  $('#hint').hidden = doc.objs.length > 0;
+  need = true;
+}
+function worldBox(ids){
+  const b = new THREE.Box3();
+  for (const id of ids){ const m = meshes.get(id); if (m && m.visible){ m.updateMatrixWorld(); b.union(new THREE.Box3().setFromObject(m, true)); } }
+  return b;
+}
+function placePivot(){
+  if (meas.on){ tc.detach(); selBox.visible = false; return; }
+  const ids = sel.filter(id => !find(id).locked);
+  if (!ids.length){ tc.detach(); selBox.visible = false; return; }
+  const b = worldBox(sel);
+  if (b.isEmpty()){ tc.detach(); selBox.visible = false; return; }
+  selBox.box.copy(b); selBox.visible = true;
+  if (tc.dragging) return;
+  const c = b.getCenter(new THREE.Vector3());
+  if (ids.length === 1 && tc.mode !== 'translate'){ const n = find(ids[0]); pivot.position.set(...n.p); pivot.rotation.set(n.r[0]*D2R,n.r[1]*D2R,n.r[2]*D2R); }
+  else { pivot.position.copy(c); pivot.rotation.set(0,0,0); }
+  pivot.scale.set(1,1,1); pivot.updateMatrixWorld();
+  tc.space = ids.length === 1 && tc.mode !== 'translate' ? 'local' : 'world';
+  tc.attach(pivot);
+}
+
+/* déplacement avec le manipulateur : on applique au(x) objet(s) le delta du pivot */
+let dragStart = null;
+tc.addEventListener('dragging-changed', e => {
+  orbit.enabled = !e.value;
+  if (e.value){ dragStart = {pv: pivot.matrixWorld.clone(), m: sel.filter(id=>!find(id).locked).map(id => [id, matOf(find(id))])}; }
+  else { dragStart = null; commit(); }
+});
+tc.addEventListener('objectChange', () => {
+  if (!dragStart) return;
+  pivot.updateMatrixWorld();
+  const delta = pivot.matrixWorld.clone().multiply(dragStart.pv.clone().invert());
+  for (const [id, m0] of dragStart.m){ setFromMatrix(find(id), delta.clone().multiply(m0)); const n=find(id), m=meshes.get(id); m.position.set(...n.p); m.rotation.set(n.r[0]*D2R,n.r[1]*D2R,n.r[2]*D2R); m.scale.set(...n.s); }
+  selBox.box.copy(worldBox(sel)); renderStat(true); need = true;
+});
+function setFromMatrix(n, m){
+  const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+  m.decompose(p, q, s); const e = new THREE.Euler().setFromQuaternion(q);
+  const st = +$('#snap').value;
+  n.p = p.toArray().map(v => r2(v)); n.r = [e.x,e.y,e.z].map(v => r2(v/D2R)); n.s = s.toArray().map(v => Math.round(v*10000)/10000);
+}
+
+/* ---------- Sélection à la souris ---------- */
+const ray = new THREE.Raycaster(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = {x:e.clientX, y:e.clientY}; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX-down.x, e.clientY-down.y) > 5 || tc.axis) { down = null; return; }
+  down = null;
+  if (meas.on) return measurePick(e);
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1), camera);
+  const hit = ray.intersectObjects([...meshes.values()].filter(m => m.visible), false)[0];
+  const id = hit && hit.object.userData.id;
+  if (e.shiftKey || e.ctrlKey || e.metaKey){ if (id) sel = sel.includes(id) ? sel.filter(x => x!==id) : [...sel, id]; }
+  else sel = id ? [id] : [];
+  sync();
+});
+
+/* ---------- Vues ---------- */
+function frame(ids){
+  const b = ids && ids.length ? worldBox(ids) : worldBox(doc.objs.map(o => o.id));
+  if (b.isEmpty()) b.set(new THREE.Vector3(-bed[0]/2,-bed[1]/2,0), new THREE.Vector3(bed[0]/2,bed[1]/2,30));
+  const c = b.getCenter(new THREE.Vector3()), r = Math.max(b.getSize(new THREE.Vector3()).length()/2, 15);
+  const dir = camera.position.clone().sub(orbit.target).normalize();
+  orbit.target.copy(c); camera.position.copy(c).addScaledVector(dir, r/Math.sin(camera.fov*D2R/2)*1.05); need = true;
+}
+function setView(v){
+  if (v === 'fit') return frame(sel);
+  const d = {iso:[-.55,-1,.75], top:[0,-0.0001,1], front:[0,-1,0.0001], right:[1,0,0.0001]}[v];
+  const dist = camera.position.distanceTo(orbit.target) || 400;
+  camera.position.copy(orbit.target).addScaledVector(new THREE.Vector3(...d).normalize(), dist);
+  need = true;
+}
+
+/* ---------- Actions ---------- */
+function add(type){ const n = newNode(type); doc.objs.push(n); sel = [n.id]; commit(); }
+function del(){ if (!sel.length) return; doc.objs = doc.objs.filter(o => !sel.includes(o.id)); sel = []; commit(); }
+function cloneNode(n){ const c = JSON.parse(JSON.stringify(n)); const re = x => { x.id = uid(); (x.kids||[]).forEach(re); }; re(c); return c; }
+function duplicate(list = sel.map(find), off = true){
+  const st = Math.max(+$('#snap').value, 1) * 5;
+  const out = list.map(n => { const c = cloneNode(n); if (off){ c.p[0] = r2(c.p[0]+st*2); c.p[1] = r2(c.p[1]+st*2); } c.name = n.name.replace(/( copie)*$/,'') + ' copie'; return c; });
+  doc.objs.push(...out); sel = out.map(o => o.id); commit();
+}
+function toFloor(){ for (const id of sel){ const b = worldBox([id]); if (!b.isEmpty()) find(id).p[2] = r2(find(id).p[2] - b.min.z); } commit(); }
+function toCenter(){ const b = worldBox(sel); if (b.isEmpty()) return; const c = b.getCenter(new THREE.Vector3()); for (const id of sel){ const n = find(id); n.p[0] = r2(n.p[0]-c.x); n.p[1] = r2(n.p[1]-c.y); } commit(); }
+function mirror(ax){ for (const id of sel){ const n = find(id); n.s[ax] = -n.s[ax]; } commit(); }
+function nudge(ax, k){ const st = +$('#snap').value || 1; for (const id of sel){ const n = find(id); if (!n.locked) n.p[ax] = r2(n.p[ax] + k*st); } commit(); }
+function toggleHole(){ for (const id of sel) find(id).hole = !find(id).hole; commit(); }
+function align(ax, where){
+  const all = worldBox(sel);
+  for (const id of sel){ const b = worldBox([id]), n = find(id), k = ['x','y','z'][ax];
+    const d = where < 0 ? all.min[k]-b.min[k] : where > 0 ? all.max[k]-b.max[k] : (all.min[k]+all.max[k])/2-(b.min[k]+b.max[k])/2;
+    n.p[ax] = r2(n.p[ax] + d); }
+  commit();
+}
+function group(op){
+  if (sel.length < 2) return toast('Sélectionne au moins 2 objets (Shift+clic)');
+  const kids = sel.map(find);
+  if (op === 'sub') kids.forEach((k,i) => { if (i>0) k.hole = true; });
+  const c = worldBox(sel).getCenter(new THREE.Vector3());
+  const g = {id:uid(), name:(op==='inter'?'Intersection ':'Groupe ')+(doc.objs.filter(o=>o.type==='group').length+1), type:'group', op:op==='inter'?'inter':'union',
+    p:[r2(c.x),r2(c.y),r2(c.z)], r:[0,0,0], s:[1,1,1], c:kids.find(k=>!k.hole)?.c || FIL[0], hole:kids.every(k=>k.hole), kids:[]};
+  for (const k of kids){ k.p = [r2(k.p[0]-c.x), r2(k.p[1]-c.y), r2(k.p[2]-c.z)]; g.kids.push(k); }
+  if (g.op === 'inter' && kids.some(k=>k.hole)) kids.forEach(k => k.hole = false);
+  doc.objs = doc.objs.filter(o => !sel.includes(o.id)); doc.objs.push(g); sel = [g.id];
+  const t0 = performance.now(); commit();
+  if (!geoOf(g).attributes.position || geoOf(g).attributes.position.count === 0) toast('Le résultat est vide : les formes ne se touchent pas ?');
+  else if (performance.now()-t0 > 1500) toast('Calcul lourd : réduis les facettes pour aller plus vite');
+}
+function ungroup(){
+  const out = [];
+  for (const id of sel){ const g = find(id); if (g.type !== 'group') { out.push(id); continue; }
+    const gm = matOf(g);
+    for (const k of g.kids){ setFromMatrix(k, gm.clone().multiply(matOf(k))); doc.objs.push(k); out.push(k.id); }
+    doc.objs = doc.objs.filter(o => o !== g);
+  }
+  sel = out; commit();
+}
+function bakeSel(){ // transformer en maillage simple (plus léger)
+  for (const id of sel){ const n = find(id); if (n.type === 'mesh') continue;
+    const k = 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    meshStore.set(k, new Float32Array(geoOf(n).attributes.position.array)); n.type = 'mesh'; n.geo = k; delete n.kids; delete n.prm; delete n.op; }
+  commit();
+}
+
+/* ---------- Panneau de droite ---------- */
+const side = $('#side');
+const numIn = (key, v, cls='', step='any', min='') => `<div class="f ${cls}"><span>${cls?cls.slice(1).toUpperCase():''}</span><input type="number" step="${step}" ${min!==''?`min="${min}"`:''} data-k="${key}" value="${r2(v)}"></div>`;
+const pat = {m:'lin', n:4, dx:25, dy:0, dz:0, cx:0, cy:0, ang:360};
+const patIn = (k, cls) => `<div class="f ${cls}"><span>${cls.slice(1).toUpperCase()}</span><input type="number" step="any" data-pk="${k}" value="${pat[k]}"></div>`;
+function makePattern(){
+  const n = find(sel[0]); if (!n) return;
+  const N = Math.max(2, Math.min(200, pat.n|0)), out = [n.id];
+  for (let i=1;i<N;i++){
+    const c = cloneNode(n); c.name = n.name + ' ' + (i+1);
+    if (pat.m === 'lin'){ c.p = [r2(n.p[0]+pat.dx*i), r2(n.p[1]+pat.dy*i), r2(n.p[2]+pat.dz*i)]; }
+    else { const a = pat.ang*D2R*i/(Math.abs(pat.ang) >= 360 ? N : N-1);
+      const m = new THREE.Matrix4().makeTranslation(pat.cx,pat.cy,0).multiply(new THREE.Matrix4().makeRotationZ(a)).multiply(new THREE.Matrix4().makeTranslation(-pat.cx,-pat.cy,0)).multiply(matOf(n));
+      setFromMatrix(c, m); }
+    doc.objs.push(c); out.push(c.id);
+  }
+  sel = out; commit(); toast(`${N-1} copies créées : groupe-les pour en faire une seule pièce`);
+}
+function renderSide(){
+  if (side.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && renderSide.lock) return;
+  let h = '';
+  const n = sel.length === 1 ? find(sel[0]) : null;
+  if (n){
+    const b = worldBox([n.id]), sz = b.isEmpty() ? new THREE.Vector3() : b.getSize(new THREE.Vector3());
+    h += `<h2>Objet</h2>
+    <div class="row"><label for="nm">Nom</label><input type="text" id="nm" data-k="name" value="${esc(n.name)}"></div>
+    <div class="row"><label>Type</label><div class="seg"><button data-a="solid" class="${n.hole?'':'on'}">Solide</button><button data-a="hole" class="h ${n.hole?'on':''}">Trou</button></div></div>
+    ${n.hole?'':`<div class="row"><label>Couleur</label><div class="sw">${FIL.map(c=>`<button data-col="${c}" style="background:${c}" title="${c}"></button>`).join('')}<input type="color" data-k="c" value="${esc(n.c)}" title="Autre couleur"></div></div>`}`;
+    if (PRIMS[n.type]){
+      h += `<h2>Dimensions de la forme (mm)</h2>`;
+      const L = PRIMS[n.type].l;
+      for (const [k,v] of Object.entries(n.prm)){ if (!(k in L)) continue; if (n.type === 'sketch' && ((k === 'h') !== (n.prm.mode !== 'rev'))) continue;
+        h += `<div class="row"><label>${L[k]}</label>${typeof v === 'string' ? `<input type="text" data-k="prm.${k}" value="${esc(v)}">` : numIn('prm.'+k, v, '', k==='seg'?1:'any', k==='seg'?3:0)}</div>`; }
+      if (n.type === 'sketch') h += `<div class="acts"><button class="b" data-a="editsk">Modifier l'esquisse</button></div>`;
+      if (n.type === 'box' || n.type === 'cyl') h += `<p class="note">Arrondi ou chanfrein en mm sur toutes les arêtes. Mets 0 pour des arêtes vives.</p>`;
+    } else if (n.type === 'group') h += `<h2>Groupe</h2><p class="note">${n.kids.length} objets, ${n.op==='inter'?'partie commune':'fusion des solides moins les trous'}.</p>`;
+    h += `<h2>Taille finale (mm)</h2><div class="xyz">${numIn('size.0',sz.x,'fx','any',0)}${numIn('size.1',sz.y,'fy','any',0)}${numIn('size.2',sz.z,'fz','any',0)}</div>
+    <h2>Position (mm)</h2><div class="xyz">${numIn('p.0',n.p[0],'fx')}${numIn('p.1',n.p[1],'fy')}${numIn('p.2',n.p[2],'fz')}</div>
+    <h2>Rotation (°)</h2><div class="xyz">${numIn('r.0',n.r[0],'fx',15)}${numIn('r.1',n.r[1],'fy',15)}${numIn('r.2',n.r[2],'fz',15)}</div>
+    <h2>Échelle (%)</h2><div class="xyz">${numIn('s.0',n.s[0]*100,'fx',5)}${numIn('s.1',n.s[1]*100,'fy',5)}${numIn('s.2',n.s[2]*100,'fz',5)}</div>
+    <h2>Actions</h2><div class="acts">
+      <button class="b" data-a="floor">Poser sur le plateau</button><button class="b" data-a="center">Centrer</button>
+      <button class="b" data-a="dup">Dupliquer</button><button class="b" data-a="mx">Miroir X</button><button class="b" data-a="my">Miroir Y</button><button class="b" data-a="mz">Miroir Z</button>
+      ${n.type==='group'?'<button class="b" data-a="ungroup">Dégrouper</button>':''}${n.type!=='mesh'&&n.type==='group'?'<button class="b" data-a="bake">Figer en maillage</button>':''}
+      <button class="b" data-a="lock">${n.locked?'Déverrouiller':'Verrouiller'}</button><button class="b" data-a="del" style="color:var(--hole)">Supprimer</button></div>
+    <h2>Réseau de copies</h2>
+    <div class="seg" style="margin-bottom:6px"><button data-pm="lin" class="${pat.m==='lin'?'on':''}">En ligne</button><button data-pm="circ" class="${pat.m==='circ'?'on':''}">En cercle</button></div>
+    <div class="row"><label>Nombre</label><input type="number" min="2" step="1" data-pk="n" value="${pat.n}"></div>
+    ${pat.m==='lin' ? `<div class="row"><label>Pas (mm)</label><div class="xyz">${patIn('dx','fx')}${patIn('dy','fy')}${patIn('dz','fz')}</div></div>`
+      : `<div class="row"><label>Centre</label><div class="xyz">${patIn('cx','fx')}${patIn('cy','fy')}<span></span></div></div><div class="row"><label>Angle total</label><input type="number" step="15" data-pk="ang" value="${pat.ang}"></div>`}
+    ${pat.m==='circ'?'<p class="note">Les copies tournent autour du centre choisi (0, 0 = milieu du plateau).</p>':''}
+    <div class="acts"><button class="b" data-a="pattern">Créer ${pat.n-1} copie${pat.n>2?'s':''}</button></div>`;
+  } else if (sel.length > 1){
+    h += `<h2>${sel.length} objets sélectionnés</h2>
+    <div class="acts"><button class="b" data-a="group">Grouper</button><button class="b" data-a="sub">Soustraire</button><button class="b" data-a="inter">Intersection</button></div>
+    <p class="note">« Soustraire » garde le premier objet choisi et creuse avec les autres.</p>
+    <h2>Aligner</h2>
+    ${['X','Y','Z'].map((a,i)=>`<div class="row"><label>${a}</label><div class="seg"><button data-al="${i},-1">${i===2?'Bas':'Min'}</button><button data-al="${i},0">Centre</button><button data-al="${i},1">${i===2?'Haut':'Max'}</button></div></div>`).join('')}
+    <h2>Actions</h2><div class="acts"><button class="b" data-a="floor">Poser sur le plateau</button><button class="b" data-a="center">Centrer</button><button class="b" data-a="dup">Dupliquer</button><button class="b" data-a="hole">Mettre en trou</button><button class="b" data-a="solid">Mettre en solide</button><button class="b" data-a="del" style="color:var(--hole)">Supprimer</button></div>`;
+  } else {
+    h += `<h2>Pour commencer</h2><p class="note">Clique une forme à gauche, puis règle ses cotes ici. Glisse les flèches pour déplacer, <kbd>Shift</kbd>+clic pour choisir plusieurs objets et les grouper. Un objet en <b style="color:var(--hole)">trou</b> creuse les solides avec lesquels il est groupé.</p>`;
+  }
+  h += `<h2>Objets (${doc.objs.length})</h2><div id="list">${doc.objs.length ? doc.objs.map(o => `<div class="it ${sel.includes(o.id)?'sel':''}" data-id="${o.id}"><i style="background:${o.hole?'transparent;border:2px dashed var(--hole)':esc(o.c)}"></i><span>${esc(o.name)}${o.locked?' 🔒︎':''}</span><button data-eye="${o.id}" title="${o.hidden?'Afficher':'Masquer'}">${o.hidden?'◌':'●'}</button></div>`).join('') : '<div class="empty">Plateau vide</div>'}</div>`;
+  side.innerHTML = h;
+}
+side.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.pk){ const v = parseFloat(t.value.replace(',','.')); if (isFinite(v)) pat[t.dataset.pk] = v; return renderSide(); }
+  const k = t.dataset.k; if (!k || sel.length !== 1) return;
+  const n = find(sel[0]); const v = t.type === 'number' ? parseFloat(t.value.replace(',','.')) : t.value;
+  if (t.type === 'number' && !isFinite(v)) return renderSide();
+  const [a, b] = k.split('.');
+  const minZ = () => { const g = baked(n); g.computeBoundingBox(); return g.boundingBox.min.z; }, z0 = (a === 'prm' || a === 's' || a === 'size') ? minZ() : null;
+  if (a === 'name') n.name = v || n.name;
+  else if (a === 'c') n.c = v;
+  else if (a === 'prm' && typeof n.prm[b] === 'string') n.prm[b] = v;
+  else if (a === 'prm'){ n.prm[b] = b === 'seg' ? Math.max(3, Math.min(256, Math.round(v))) : Math.max(0, v); if (n.type==='tube') n.prm.e = Math.min(n.prm.e, n.prm.r-0.1); }
+  else if (a === 'p') n.p[b] = v;
+  else if (a === 'r') n.r[b] = v;
+  else if (a === 's') n.s[b] = (v || 1)/100;
+  else if (a === 'size'){ const sz = worldBox([n.id]).getSize(new THREE.Vector3()).toArray()[b]; if (sz > 0 && v > 0) n.s[b] = n.s[b]*v/sz; }
+  if (z0 !== null) n.p[2] = r2(n.p[2] + z0 - minZ()); // la base reste au même niveau
+  commit();
+});
+side.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); });
+side.addEventListener('click', e => {
+  const t = e.target.closest('button, .it'); if (!t) return;
+  if (t.dataset.eye){ const o = find(+t.dataset.eye); o.hidden = !o.hidden; return commit(); }
+  if (t.dataset.id){ const id = +t.dataset.id; sel = e.shiftKey ? (sel.includes(id) ? sel.filter(x=>x!==id) : [...sel,id]) : [id]; return sync(); }
+  if (t.dataset.col){ find(sel[0]).c = t.dataset.col; return commit(); }
+  if (t.dataset.pm){ pat.m = t.dataset.pm; if (pat.m === 'lin'){ const b = worldBox(sel).getSize(new THREE.Vector3()); pat.dx = r2(b.x + 5); } return renderSide(); }
+  if (t.dataset.al){ const [ax, w] = t.dataset.al.split(',').map(Number); return align(ax, w); }
+  const a = t.dataset.a;
+  const acts = {solid:()=>{sel.forEach(id=>find(id).hole=false);commit()}, hole:()=>{sel.forEach(id=>find(id).hole=true);commit()}, floor:toFloor, center:toCenter, dup:()=>duplicate(), mx:()=>mirror(0), my:()=>mirror(1), mz:()=>mirror(2),
+    del, pattern:makePattern, editsk:()=>openSketch(find(sel[0])), group:()=>group('union'), sub:()=>group('sub'), inter:()=>group('inter'), ungroup, bake:bakeSel, lock:()=>{const n=find(sel[0]); n.locked=!n.locked; commit();}};
+  acts[a] && acts[a]();
+});
+
+/* ---------- Barre d'état : cotes, volume, poids ---------- */
+function volumeOf(ids){
+  let v = 0, tris = 0;
+  for (const id of ids){ const n = find(id); if (n.hole || n.hidden) continue; const a = baked(n).attributes.position.array; tris += a.length/9;
+    for (let i=0;i<a.length;i+=9) v += (a[i]*(a[i+4]*a[i+8]-a[i+5]*a[i+7]) - a[i+1]*(a[i+3]*a[i+8]-a[i+5]*a[i+6]) + a[i+2]*(a[i+3]*a[i+7]-a[i+4]*a[i+6]))/6; }
+  return {v: Math.abs(v), tris};
+}
+let lastVol = {v:0,tris:0};
+function renderStat(light){
+  const ids = sel.length ? sel : doc.objs.map(o => o.id);
+  const b = worldBox(ids);
+  let h = `<span>${sel.length ? (sel.length===1 ? esc(find(sel[0]).name) : sel.length+' objets') : 'Tout le plateau'}</span>`;
+  if (!b.isEmpty()){
+    const s = b.getSize(new THREE.Vector3());
+    const {v, tris} = light ? lastVol : (lastVol = volumeOf(ids));
+    h += `<span>Taille <b>${fmt(s.x)} × ${fmt(s.y)} × ${fmt(s.z)} mm</b></span><span>Volume <b>${fmt(v/1000)} cm³</b></span><span title="PLA plein à 1,24 g/cm³ ; avec un remplissage de 20 % compte environ 30 à 40 % de ce poids">PLA plein <b>≈ ${fmt(v/1000*1.24)} g</b></span><span>${tris.toLocaleString('fr-FR')} triangles</span>`;
+    const all = worldBox(doc.objs.filter(o=>!o.hole).map(o=>o.id));
+    if (!all.isEmpty() && (all.min.x < -bed[0]/2-.01 || all.max.x > bed[0]/2+.01 || all.min.y < -bed[1]/2-.01 || all.max.y > bed[1]/2+.01 || all.max.z > bed[2]+.01)) h += `<span class="w">Dépasse du plateau</span>`;
+    if (!all.isEmpty() && all.min.z < -.01) h += `<span class="w">Sous le plateau : touche P pour poser</span>`;
+  }
+  $('#stat').innerHTML = h;
+}
+function updateButtons(){
+  $('#bUndo').disabled = hi <= 0; $('#bRedo').disabled = hi >= hist.length-1;
+  const multi = sel.length > 1; $('#bGroup').disabled = $('#bSub').disabled = $('#bInter').disabled = !multi;
+  $('#bUngroup').disabled = !sel.some(id => find(id)?.type === 'group');
+}
+
+/* ---------- Fichiers : zip, STL, OBJ, 3MF ---------- */
+const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k=0;k<8;k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const crc32 = u => { let c = ~0; for (let i=0;i<u.length;i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
+function zip(files){ // archive sans compression
+  const enc = new TextEncoder(), parts = [], cent = []; let off = 0;
+  for (const f of files){
+    const name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(8,0,true); h.setUint32(14,crc,true); h.setUint32(18,data.length,true); h.setUint32(22,data.length,true); h.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(h.buffer), name, data);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint32(16,crc,true); c.setUint32(20,data.length,true); c.setUint32(24,data.length,true); c.setUint16(28,name.length,true); c.setUint32(42,off,true);
+    cent.push(new Uint8Array(c.buffer), name); off += 30 + name.length + data.length;
+  }
+  const csz = cent.reduce((a,u) => a+u.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,csz,true); e.setUint32(16,off,true);
+  return new Blob([...parts, ...cent, new Uint8Array(e.buffer)]);
+}
+function printable(){
+  const ids = (sel.length ? sel : doc.objs.map(o=>o.id)).filter(id => { const n = find(id); return !n.hole && !n.hidden; });
+  return ids.map(id => ({name: find(id).name, g: baked(find(id))}));
+}
+function toSTL(parts){
+  const tris = parts.reduce((a,p) => a + p.g.attributes.position.count/3, 0);
+  const dv = new DataView(new ArrayBuffer(84 + tris*50)); const head = 'Atelier 3D - unites : mm';
+  for (let i=0;i<head.length;i++) dv.setUint8(i, head.charCodeAt(i));
+  dv.setUint32(80, tris, true); let o = 84; const A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3();
+  for (const {g} of parts){ const a = g.attributes.position.array;
+    for (let i=0;i<a.length;i+=9){ A.fromArray(a,i); B.fromArray(a,i+3); C.fromArray(a,i+6); const nrm = B.clone().sub(A).cross(C.clone().sub(A)).normalize();
+      for (const v of [nrm,A,B,C]){ dv.setFloat32(o,v.x,true); dv.setFloat32(o+4,v.y,true); dv.setFloat32(o+8,v.z,true); o+=12; } o+=2; } }
+  return new Uint8Array(dv.buffer);
+}
+function toOBJ(parts){
+  let s = '# Atelier 3D (mm)\n', base = 1;
+  for (const {name, g} of parts){ const m = mergeVertices(new THREE.BufferGeometry().setAttribute('position', g.attributes.position.clone()), 1e-4), a = m.attributes.position.array, ix = m.index.array;
+    s += `o ${name.replace(/\s+/g,'_')}\n`; for (let i=0;i<a.length;i+=3) s += `v ${+a[i].toFixed(4)} ${+a[i+1].toFixed(4)} ${+a[i+2].toFixed(4)}\n`;
+    for (let i=0;i<ix.length;i+=3) s += `f ${ix[i]+base} ${ix[i+1]+base} ${ix[i+2]+base}\n`; base += a.length/3; }
+  return s;
+}
+function to3MF(parts){
+  const x = t => esc(t); let objs = '', items = '';
+  parts.forEach(({name, g}, k) => { const m = mergeVertices(new THREE.BufferGeometry().setAttribute('position', g.attributes.position.clone()), 1e-4), a = m.attributes.position.array, ix = m.index.array;
+    let v = '', t = ''; for (let i=0;i<a.length;i+=3) v += `<vertex x="${+a[i].toFixed(4)}" y="${+a[i+1].toFixed(4)}" z="${+a[i+2].toFixed(4)}"/>`;
+    for (let i=0;i<ix.length;i+=3) t += `<triangle v1="${ix[i]}" v2="${ix[i+1]}" v3="${ix[i+2]}"/>`;
+    objs += `<object id="${k+1}" name="${x(name)}" type="model"><mesh><vertices>${v}</vertices><triangles>${t}</triangles></mesh></object>`; items += `<item objectid="${k+1}"/>`; });
+  return zip([
+    {name:'[Content_Types].xml', data:'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'},
+    {name:'_rels/.rels', data:'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'},
+    {name:'3D/3dmodel.model', data:`<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="fr-FR" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>${objs}</resources><build>${items}</build></model>`}]);
+}
+const dlP = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+async function saveFile(filename, data){
+  const blob = data instanceof Blob ? data : new Blob([data]);
+  const dl = await dlP;
+  if (!dl && window.showSaveFilePicker && window.top === window){
+    const ext = filename.split('.').pop();
+    try { const h = await showSaveFilePicker({suggestedName:filename, types:[{description:ext.toUpperCase(), accept:{'application/octet-stream':['.'+ext]}}]});
+      const w = await h.createWritable(); await w.write(blob); await w.close(); return toast('Fichier enregistré : ' + h.name); }
+    catch(e){ if (e.name === 'AbortError') return; }
+  }
+  if (!dl){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return toast('Fichier enregistré : ' + filename); }
+  let name = filename, out = blob;
+  if (!/\.(json|zip|txt|html)$/i.test(filename)){ out = zip([{name:filename, data:new Uint8Array(await blob.arrayBuffer())}]); name = filename.replace(/\.(\w+)$/, '-$1.zip'); }
+  try { await dl.save({filename:name, data:out}); toast('Fichier enregistré : ' + name + (name !== filename ? ' (à décompresser)' : '')); }
+  catch(e){ toast(e && e.code === 'declined' ? 'Enregistrement annulé' : 'Enregistrement impossible ici (' + (e && e.code || 'erreur') + ')'); }
+}
+const base = () => (sel.length === 1 ? find(sel[0]).name : 'modele').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_').toLowerCase();
+async function exportAs(fmtx){
+  const parts = printable(); if (!parts.length) return toast('Rien à exporter (les trous seuls ne s\'impriment pas)');
+  if (fmtx === 'stl') saveFile(base()+'.stl', toSTL(parts));
+  if (fmtx === 'obj') saveFile(base()+'.obj', toOBJ(parts));
+  if (fmtx === '3mf') saveFile(base()+'.3mf', to3MF(parts));
+}
+
+async function importFiles(files){
+  for (const f of files){
+    const ext = f.name.split('.').pop().toLowerCase();
+    try {
+      if (ext === 'json' || ext === 'a3d'){ const d = load(await f.text()); doc = d; sel = []; commit(); frame(); toast('Projet ouvert'); continue; }
+      let g;
+      if (ext === 'stl') g = new STLLoader().parse(await f.arrayBuffer());
+      else if (ext === 'obj'){ const grp = new OBJLoader().parse(await f.text()), list = []; grp.updateMatrixWorld(true);
+        grp.traverse(o => { if (o.isMesh){ let gg = o.geometry.clone().applyMatrix4(o.matrixWorld); list.push(gg.index ? gg.toNonIndexed() : gg); } });
+        const tot = list.reduce((a,x)=>a+x.attributes.position.array.length,0), arr = new Float32Array(tot); let off = 0; for (const x of list){ arr.set(x.attributes.position.array, off); off += x.attributes.position.array.length; }
+        g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(arr,3)); }
+      else { toast('Format non pris en charge : ' + ext); continue; }
+      if (g.index) g = g.toNonIndexed();
+      g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()), sz = g.boundingBox.getSize(new THREE.Vector3());
+      g.translate(-c.x, -c.y, -c.z);
+      const k = 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); meshStore.set(k, new Float32Array(g.attributes.position.array));
+      const n = {id:uid(), name:f.name.replace(/\.\w+$/,''), type:'mesh', geo:k, p:[0,0,r2(sz.z/2)], r:[0,0,0], s:[1,1,1], c:FIL[doc.objs.length%FIL.length], hole:false};
+      doc.objs.push(n); sel = [n.id]; commit(); frame(sel);
+      if (g.attributes.position.count/3 > 300000) toast('Fichier lourd : les opérations booléennes seront lentes');
+    } catch(e){ console.error(e); toast('Impossible de lire ' + f.name); }
+  }
+}
+
+/* ---------- Interface ---------- */
+let toastT; function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3200); }
+$('#rail').innerHTML = Object.entries(PRIMS).filter(([,P]) => !P.hide).map(([k,P]) => `<button class="tool" data-add="${k}" title="Ajouter : ${P.n}">${svgIcon(k)}${P.n}</button>`).join('') +
+  `<button class="tool hole" data-add="cyl" data-hole="1" title="Ajouter un trou rond">${svgIcon('cyl')}Trou rond</button><button class="tool hole" data-add="box" data-hole="1" title="Ajouter un trou carré">${svgIcon('box')}Trou carré</button><button class="tool" data-sketch="1" title="Dessiner un profil à extruder ou à faire tourner">${svgIcon('sketch')}Esquisse</button>`;
+$('#rail').addEventListener('click', e => { if (e.target.closest('[data-sketch]')) return openSketch(null); const t = e.target.closest('[data-add]'); if (!t) return; const n = newNode(t.dataset.add); if (t.dataset.hole){ n.hole = true; n.name = 'Trou ' + (doc.objs.filter(o=>o.hole).length+1); if (n.type==='cyl') n.prm.r = 3; } doc.objs.push(n); sel = [n.id]; commit(); });
+$('#gz').addEventListener('click', e => { const m = e.target.closest('[data-m]')?.dataset.m; if (m) setMode(m); });
+function setMode(m){ tc.setMode(m); document.querySelectorAll('#gz .b').forEach(b => b.classList.toggle('on', b.dataset.m === m)); placePivot(); need = true; }
+$('#cams').addEventListener('click', e => { const v = e.target.closest('[data-v]')?.dataset.v; if (v) setView(v); });
+$('#snap').addEventListener('change', e => { const v = +e.target.value; tc.setTranslationSnap(v || null); });
+$('#bed').addEventListener('change', e => { bed = e.target.value.split(',').map(Number); doc.bed = bed; buildBed(); autosave(); renderStat(); });
+$('#bWire').addEventListener('click', e => { wire = !wire; e.target.classList.toggle('on', wire); sync(); });
+$('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
+$('#bGroup').onclick = () => group('union'); $('#bSub').onclick = () => group('sub'); $('#bInter').onclick = () => group('inter'); $('#bUngroup').onclick = ungroup;
+$('#bNew').onclick = () => { if (doc.objs.length && !$('#bNew').dataset.sure){ $('#bNew').dataset.sure = 1; $('#bNew').textContent = 'Vraiment ?'; setTimeout(() => { delete $('#bNew').dataset.sure; $('#bNew').textContent = 'Nouveau'; }, 3000); return; }
+  delete $('#bNew').dataset.sure; $('#bNew').textContent = 'Nouveau'; doc = {v:1, objs:[], next:1, bed}; sel = []; commit(); };
+$('#bOpen').onclick = () => $('#file').click();
+$('#file').onchange = e => { importFiles([...e.target.files]); e.target.value = ''; };
+$('#bSave').onclick = () => saveFile('projet-atelier3d.json', serialize());
+$('#bHelp').onclick = () => $('#help').hidden = false; $('#bHelpClose').onclick = () => $('#help').hidden = true;
+$('#help').onclick = e => { if (e.target.id === 'help') $('#help').hidden = true; };
+$('#bExport').onclick = e => {
+  const old = document.querySelector('.menu'); if (old) return old.remove();
+  const m = document.createElement('div'); m.className = 'menu';
+  const r = e.target.getBoundingClientRect(); m.style.left = Math.min(r.left, innerWidth-240)+'px'; m.style.top = r.bottom+4+'px';
+  m.innerHTML = `<button class="b" data-f="stl">STL<small>le plus courant, toutes les trancheuses</small></button><button class="b" data-f="3mf">3MF<small>plusieurs pièces, unités en mm</small></button><button class="b" data-f="obj">OBJ<small>pour d'autres logiciels 3D</small></button><small style="padding:6px 9px;max-width:240px">${sel.length ? 'Exporte la sélection.' : 'Exporte tout le plateau.'} Les trous seuls sont ignorés.</small>`;
+  m.onclick = ev => { const f = ev.target.closest('[data-f]')?.dataset.f; if (f){ m.remove(); exportAs(f); } };
+  document.body.append(m); setTimeout(() => addEventListener('pointerdown', function c(ev){ if (!m.contains(ev.target)){ m.remove(); removeEventListener('pointerdown', c); } }), 0);
+};
+['dragenter','dragover'].forEach(t => view.addEventListener(t, e => { e.preventDefault(); $('#drop').hidden = false; }));
+['dragleave','drop'].forEach(t => view.addEventListener(t, e => { e.preventDefault(); if (t === 'dragleave' && view.contains(e.relatedTarget)) return; $('#drop').hidden = true; if (t === 'drop') importFiles([...e.dataTransfer.files]); }));
+
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!$('#sk').hidden){ if (e.key === 'Escape') skClose(); return; }
+  const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey, big = e.shiftKey ? 10 : 1;
+  if (c && k === 'z' && !e.shiftKey){ e.preventDefault(); undo(); }
+  else if (c && (k === 'y' || (k === 'z' && e.shiftKey))){ e.preventDefault(); redo(); }
+  else if (c && k === 'g'){ e.preventDefault(); e.shiftKey ? ungroup() : group('union'); }
+  else if (c && k === 'd'){ e.preventDefault(); duplicate(); }
+  else if (c && k === 'a'){ e.preventDefault(); sel = doc.objs.map(o => o.id); sync(); }
+  else if (c && k === 'c'){ clip = sel.map(id => JSON.parse(JSON.stringify(find(id)))); if (clip.length) toast('Copié'); }
+  else if (c && k === 'v'){ if (clip && clip.length) duplicate(clip); }
+  else if (c && k === 's'){ e.preventDefault(); $('#bSave').click(); }
+  else if (c && k === 'o'){ e.preventDefault(); $('#file').click(); }
+  else if (c) return;
+  else if (k === 'delete' || k === 'backspace'){ e.preventDefault(); del(); }
+  else if (k === 'escape'){ if (meas.on) setMeasure(false); sel = []; sync(); $('#help').hidden = true; }
+  else if (k === 'm') setMeasure(!meas.on);
+  else if (k === 'g') setMode('translate'); else if (k === 'r') setMode('rotate'); else if (k === 's') setMode('scale');
+  else if (k === 'f') setView('fit'); else if (k === 'p' && sel.length) toFloor(); else if (k === 'h' && sel.length) toggleHole();
+  else if (k === '?') $('#help').hidden = false;
+  else if (sel.length && ['arrowleft','arrowright','arrowup','arrowdown','pageup','pagedown'].includes(k)){
+    e.preventDefault();
+    // les flèches suivent la direction de la caméra
+    const fwd = orbit.target.clone().sub(camera.position); fwd.z = 0;
+    const ax = Math.abs(fwd.x) > Math.abs(fwd.y) ? 0 : 1, sg = Math.sign(ax ? fwd.y : fwd.x) || 1;
+    if (k === 'pageup') nudge(2, big); else if (k === 'pagedown') nudge(2, -big);
+    else if (k === 'arrowup') nudge(ax, sg*big); else if (k === 'arrowdown') nudge(ax, -sg*big);
+    else if (k === 'arrowright') nudge(1-ax, (ax ? sg : -sg)*big); else nudge(1-ax, (ax ? -sg : sg)*big);
+  }
+});
+
+
+/* ---------- Esquisse 2D ---------- */
+const SKP = {
+  star:{mode:'ext', pts:Array.from({length:10},(_,i)=>{const a=Math.PI/2+i*Math.PI/5, r=i%2?9:20; return [r2(Math.cos(a)*r), r2(Math.sin(a)*r)];})},
+  hex:{mode:'ext', pts:Array.from({length:6},(_,i)=>[r2(Math.cos(i*Math.PI/3)*15), r2(Math.sin(i*Math.PI/3)*15)])},
+  l:{mode:'ext', pts:[[-15,-15],[15,-15],[15,-10],[-10,-10],[-10,15],[-15,15]]},
+  heart:{mode:'ext', smooth:1, pts:[[0,-18],[14,-4],[16,8],[8,14],[0,8],[-8,14],[-16,8],[-14,-4]]},
+  vase:{mode:'rev', smooth:0, pts:[[0,-20],[14,-20],[18,-10],[12,6],[10,14],[14,20],[0,20]]},
+  knob:{mode:'rev', smooth:0, pts:[[0,-8],[15,-8],[15,2],[12,6],[4,6],[4,10],[0,10]]},
+};
+const sk = {node:null, pts:[], mode:'ext', drag:-1};
+const skSvg = $('#sksvg');
+function openSketch(node){
+  sk.node = node; const p = node ? node.prm : {pts:[], mode:'ext', h:10, smooth:0};
+  sk.pts = p.pts.map(q => [...q]); sk.mode = p.mode; $('#skh').value = p.h || 10; $('#sksm').checked = !!p.smooth;
+  $('#skok').textContent = node ? 'Mettre à jour' : 'Créer la forme';
+  $('#sk').hidden = false; skDraw();
+}
+function skClose(){ $('#sk').hidden = true; }
+function skDraw(){
+  document.querySelectorAll('[data-skm]').forEach(b => b.classList.toggle('on', b.dataset.skm === sk.mode));
+  $('#skhL').hidden = sk.mode === 'rev';
+  const Z = +$('#skz').value, W = skSvg.clientWidth || 800, H = skSvg.clientHeight || 500, k = Math.min(W,H)/(2*Z);
+  const hw = W/k/2, hh = H/k/2;
+  skSvg.setAttribute('viewBox', `${-hw} ${-hh} ${hw*2} ${hh*2}`);
+  const step = Z > 60 ? 10 : 5, sw = 1/k;
+  let g = '';
+  for (let x = Math.ceil(-hw/step)*step; x <= hw; x += step) g += `<line x1="${x}" y1="${-hh}" x2="${x}" y2="${hh}" stroke="${x%(step*2)?'var(--sub)':'var(--line)'}" stroke-width="${sw}"/>`;
+  for (let y = Math.ceil(-hh/step)*step; y <= hh; y += step) g += `<line x1="${-hw}" y1="${y}" x2="${hw}" y2="${y}" stroke="${y%(step*2)?'var(--sub)':'var(--line)'}" stroke-width="${sw}"/>`;
+  g += `<line x1="${-hw}" y1="0" x2="${hw}" y2="0" stroke="#e0484d" stroke-width="${sw*1.5}" opacity=".6"/><line x1="0" y1="${-hh}" x2="0" y2="${hh}" stroke="${sk.mode==='rev'?'#e0484d':'#2e9d4f'}" stroke-width="${sw*(sk.mode==='rev'?3:1.5)}" opacity=".7"/>`;
+  if (sk.mode === 'rev') g += `<rect x="${-hw}" y="${-hh}" width="${hw}" height="${hh*2}" fill="var(--ink)" opacity=".05"/>`;
+  let P = sk.pts;
+  if ($('#sksm').checked && P.length > 2){ P = new THREE.SplineCurve([...P.map(([x,y])=>new THREE.Vector2(x,y)), new THREE.Vector2(...P[0])]).getSpacedPoints(P.length*10).map(v=>[v.x,v.y]); }
+  if (P.length > 1) g += `<polygon points="${P.map(([x,y])=>`${x},${-y}`).join(' ')}" fill="var(--acc)" fill-opacity=".18" stroke="var(--acc)" stroke-width="${sw*2}" stroke-linejoin="round"/>`;
+  sk.pts.forEach(([x,y],i) => g += `<circle cx="${x}" cy="${-y}" r="${6/k}" fill="${i===0?'var(--acc)':'var(--panel)'}" stroke="var(--acc)" stroke-width="${sw*2}" data-i="${i}" style="cursor:move"/>`);
+  // cotes de la forme
+  if (sk.pts.length > 1){ const xs = sk.pts.map(p=>p[0]), ys = sk.pts.map(p=>p[1]);
+    $('#sknote').textContent = `${sk.pts.length} points, ${fmt(Math.max(...xs)-Math.min(...xs))} × ${fmt(Math.max(...ys)-Math.min(...ys))} mm. Clique pour ajouter un point, glisse pour déplacer, double-clic pour supprimer.` + (sk.mode==='rev' ? ' La forme tourne autour de l\'axe rouge vertical ; seule la partie à droite compte.' : ''); }
+  else $('#sknote').textContent = 'Clique dans la grille pour poser les points de ton contour (au moins 3), ou choisis un modèle.' + (sk.mode==='rev' ? ' En révolution, dessine la moitié droite du profil : elle tourne autour de l\'axe rouge.' : '');
+  skSvg.innerHTML = g;
+}
+function skPt(e){ const m = skSvg.getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); const st = +$('#snap').value || 0.5; return [r2(Math.round(p.x/st)*st), r2(Math.round(-p.y/st)*st)]; }
+skSvg.addEventListener('pointerdown', e => { const i = e.target.dataset?.i; skSvg.setPointerCapture(e.pointerId);
+  if (i !== undefined){ sk.drag = +i; return; }
+  sk.pts.push(skPt(e)); sk.drag = sk.pts.length-1; skDraw(); });
+skSvg.addEventListener('pointermove', e => { if (sk.drag < 0) return; sk.pts[sk.drag] = skPt(e); skDraw(); });
+skSvg.addEventListener('pointerup', () => { sk.drag = -1; });
+skSvg.addEventListener('dblclick', e => { const i = e.target.dataset?.i; if (i !== undefined){ sk.pts.splice(+i,1); skDraw(); } });
+document.querySelectorAll('[data-skm]').forEach(b => b.onclick = () => { sk.mode = b.dataset.skm; skDraw(); });
+$('#skz').onchange = $('#sksm').onchange = skDraw;
+$('#skpre').onchange = e => { const p = SKP[e.target.value]; e.target.value = ''; if (!p) return; sk.pts = p.pts.map(q=>[...q]); sk.mode = p.mode; $('#sksm').checked = !!p.smooth; skDraw(); };
+$('#skundo').onclick = () => { sk.pts.pop(); skDraw(); };
+$('#skclear').onclick = () => { sk.pts = []; skDraw(); };
+$('#skcancel').onclick = skClose;
+$('#sk').addEventListener('click', e => { if (e.target.id === 'sk') skClose(); });
+new ResizeObserver(() => { if (!$('#sk').hidden) skDraw(); }).observe(skSvg);
+$('#skok').onclick = () => {
+  if (sk.pts.length < 3) return toast('Il faut au moins 3 points');
+  if (sk.mode === 'rev' && !sk.pts.some(p => p[0] > 0)) return toast('En révolution, dessine à droite de l\'axe rouge');
+  const prm = {pts: sk.pts, mode: sk.mode, h: Math.max(.1, +$('#skh').value || 10), seg: sk.node?.prm.seg || 64, smooth: $('#sksm').checked ? 1 : 0};
+  let n = sk.node;
+  if (n){ const g0 = baked(n); g0.computeBoundingBox(); n.prm = prm; const g1 = baked(n); g1.computeBoundingBox(); n.p[2] = r2(n.p[2] + g0.boundingBox.min.z - g1.boundingBox.min.z); }
+  else { n = {id:uid(), name:'Esquisse '+(doc.objs.filter(o=>o.type==='sketch').length+1), type:'sketch', prm, p:[0,0,0], r:[0,0,0], s:[1,1,1], c:FIL[doc.objs.length%FIL.length], hole:false};
+    const g = PRIMS.sketch.g(prm); g.computeBoundingBox(); n.p[2] = r2(-g.boundingBox.min.z); doc.objs.push(n); }
+  sel = [n.id]; skClose(); commit();
+};
+
+/* ---------- Mesure ---------- */
+const meas = {on:false, pts:[], obj:new THREE.Group()}; scene.add(meas.obj);
+function setMeasure(on){ meas.on = on; meas.pts = []; meas.obj.clear(); $('#mlabel').hidden = true; $('#mhelp').hidden = !on; $('#bMeasure').classList.toggle('on', on); if (on) tc.detach(); else placePivot(); need = true; }
+function measurePick(e){
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1), camera);
+  const hit = ray.intersectObjects([...meshes.values()].filter(m => m.visible), false)[0];
+  let p;
+  if (hit){ p = hit.point.clone();
+    // aimante sur le sommet le plus proche s'il est tout près
+    const pos = hit.object.geometry.attributes.position, tol = camera.position.distanceTo(p) * 0.012;
+    for (const i of [hit.face.a, hit.face.b, hit.face.c]){ const v = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(hit.object.matrixWorld); if (v.distanceTo(hit.point) < tol){ p = v; break; } }
+  } else { const t = new THREE.Vector3(); if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1), 0), t)) return; p = t; }
+  if (meas.pts.length >= 2){ meas.pts = []; meas.obj.clear(); }
+  meas.pts.push(p);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({color:0xff2d87, depthTest:false})); dot.position.copy(p); dot.renderOrder = 9; dot.userData.dot = 1; meas.obj.add(dot);
+  if (meas.pts.length === 2){
+    const g = new THREE.BufferGeometry().setFromPoints(meas.pts);
+    const l = new THREE.Line(g, new THREE.LineBasicMaterial({color:0xff2d87, depthTest:false})); l.renderOrder = 9; meas.obj.add(l);
+  }
+  need = true; measureLabel();
+}
+function measureLabel(){
+  const el = $('#mlabel');
+  if (!meas.on || !meas.pts.length){ el.hidden = true; return; }
+  const s = camera.position.distanceTo(orbit.target) * .006; meas.obj.children.forEach(o => o.userData.dot && o.scale.setScalar(s));
+  if (meas.pts.length < 2){ el.hidden = true; return; }
+  const [a, b] = meas.pts, d = b.clone().sub(a), mid = a.clone().add(b).multiplyScalar(.5).project(camera);
+  el.innerHTML = `${fmt(d.length())} mm<small>X ${fmt(Math.abs(d.x))} · Y ${fmt(Math.abs(d.y))} · Z ${fmt(Math.abs(d.z))}</small>`;
+  el.style.left = (mid.x+1)/2*view.clientWidth + 'px'; el.style.top = (1-mid.y)/2*view.clientHeight + 'px'; el.hidden = false;
+}
+$('#bMeasure').onclick = () => setMeasure(!meas.on);
+
+/* ---------- Appli installable ---------- */
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#bInstall').hidden = false; });
+$('#bInstall').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(()=>{}); installEvt = null; $('#bInstall').hidden = true; };
+if ('launchQueue' in window) launchQueue.setConsumer(async lp => { if (lp.files && lp.files.length) importFiles(await Promise.all(lp.files.map(h => h.getFile()))); });
+if ('serviceWorker' in navigator && location.protocol === 'https:' && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- Boucle de rendu ---------- */
+function resize(){ const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/Math.max(h,1); camera.updateProjectionMatrix(); need = true; }
+const ro = new ResizeObserver(resize); ro.observe(view);
+orbit.addEventListener('change', () => need = true); tc.addEventListener('change', () => need = true);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', buildBed);
+new MutationObserver(buildBed).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+(function loop(){ requestAnimationFrame(loop); orbit.update(); if (need){ need = false; if (meas.on) measureLabel(); renderer.render(scene, camera); } })();
+
+/* ---------- Démarrage : projet gardé, sinon un exemple ---------- */
+function example(){
+  doc = {v:1, objs:[], next:1};
+  const plate = newNode('box'); Object.assign(plate, {name:'Support', prm:{w:60,d:40,h:6}, p:[0,0,3], c:'#2f45ff'});
+  const h1 = newNode('cyl'); Object.assign(h1, {name:'Trou 1', prm:{r:2.5,h:10,seg:32}, p:[-22,0,3], hole:true});
+  const h2 = newNode('cyl'); Object.assign(h2, {name:'Trou 2', prm:{r:2.5,h:10,seg:32}, p:[22,0,3], hole:true});
+  const g = {id:uid(), name:'Plaque percée', type:'group', op:'union', p:[0,-20,3], r:[0,0,0], s:[1,1,1], c:'#2f45ff', hole:false,
+    kids:[plate,h1,h2].map(k => ({...k, p:[k.p[0], k.p[1], 0]}))};
+  const cone = newNode('cone'); Object.assign(cone, {name:'Cône 1', p:[45,30,10], c:'#f2b705'});
+  const tor = newNode('torus'); Object.assign(tor, {name:'Anneau', p:[-45,30,4], c:'#e0484d'});
+  doc.objs = [g, cone, tor];
+}
+const hot = window.claude?.hot;
+function start(data){
+  try {
+    const saved = data && data.save ? data.save : localStorage.getItem('atelier3d');
+    if (saved) doc = load(saved); else example();
+  } catch(e){ example(); }
+  if (Array.isArray(doc.bed)){ bed = doc.bed; const o = [...$('#bed').options].find(o => o.value === bed.join(',')); if (o) $('#bed').value = o.value; }
+  buildBed();
+  camera.position.set(-110,-200,170); orbit.target.set(0,0,10);
+  hist.length = 0; hi = -1; commit(); resize(); frame();
+}
+hot?.snapshot?.(() => ({save: serialize()}));
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+</script>
