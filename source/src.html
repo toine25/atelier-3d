@@ -51,9 +51,9 @@ button,select,input{font:inherit;color:inherit}
 .xyz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .f{position:relative}
 .f>span{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;pointer-events:none}
-.f>input[type=number]{padding-left:18px}
+.f>input.num{padding-left:18px}
 .fx>span{color:#e0484d}.fy>span{color:#2e9d4f}.fz>span{color:#2f6bff}
-input[type=number],input[type=text]{width:100%;border:1px solid var(--line);border-radius:6px;padding:5px 6px;background:var(--bg);font-variant-numeric:tabular-nums}
+input[type=number],input[type=text],input.num{width:100%;border:1px solid var(--line);border-radius:6px;padding:5px 6px;background:var(--bg);font-variant-numeric:tabular-nums}
 input:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .seg button{flex:1;border:0;background:none;padding:5px;cursor:pointer}
@@ -77,6 +77,18 @@ input:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .menu .b{text-align:left}
 .menu small{color:var(--mute);display:block}
 #toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-weight:500;z-index:30;max-width:90vw}
+#dlabel{position:absolute;transform:translate(14px,-140%);background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:6px;font-weight:600;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums;z-index:5}
+#dlabel .cx{color:#ff8a8d}#dlabel .cy{color:#6fd68f}#dlabel .cz{color:#8fb0ff}
+.menu .warnx{color:var(--warn);font-weight:600;padding:2px 9px 6px;max-width:240px}
+#chk{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:40;padding:16px}
+#chk>div{background:var(--panel);border-radius:12px;padding:18px 22px;max-width:600px;width:100%;max-height:90vh;overflow:auto}
+#chk h3{font-size:14px;margin:16px 0 6px}
+.chk{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.chk li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;padding:7px 9px;border-radius:8px;background:var(--sub)}
+.chk li b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:12px}
+.chk li.ok b{background:#2e9d4f}.chk li.ko b{background:var(--warn)}
+.chk small{display:block;color:var(--mute);font-size:12px}
+#chk select{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:4px}
 #help{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:40;padding:16px}
 #help>div{background:var(--panel);border-radius:12px;padding:18px 22px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
 #help table{border-collapse:collapse;width:100%}
@@ -114,6 +126,10 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
     <button class="b" id="bInter" title="Garder uniquement la partie commune">Intersection</button>
     <button class="b" id="bUngroup" title="Dégrouper (Ctrl+Shift+G)">Dégrouper</button>
     <span class="sep"></span>
+    <button class="b" id="bFlat" title="Poser une pièce sur la face cliquée (L)">Poser sur une face</button>
+    <button class="b" id="bArrange" title="Répartir toutes les pièces sur le plateau (A)">Ranger le plateau</button>
+    <button class="b" id="bCheck" title="Bilan avant impression : plateau, surplombs, trous, matière (V)">Vérifier</button>
+    <span class="sep"></span>
     <button class="b" id="bHelp" title="Aide et raccourcis">Aide</button>
     <button class="b pri" id="bInstall" hidden>Installer l'appli</button>
   </div>
@@ -129,18 +145,23 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
       <button class="b" data-v="iso" title="Vue 3D">3D</button>
       <button class="b" data-v="top" title="Vue de dessus">Dessus</button>
       <button class="b" data-v="front" title="Vue de face">Face</button>
-      <button class="b" data-v="right" title="Vue de droite">Droite</button>
+      <button class="b" data-v="right" title="Vue de droite (3) ; autres vues : 1 face, 2 arrière, 4 gauche, 5 dessus, 6 dessous, 0 vue 3D">Droite</button>
+      <button class="b" id="bOrtho" data-v="ortho" title="Vue sans perspective, pour coter (O)">Ortho</button>
       <button class="b" data-v="fit" title="Cadrer (F)">Cadrer</button>
       <button class="b" id="bMeasure" title="Mesurer entre deux points (M)">Mesurer</button>
     </div>
     <div class="float" id="snapbox">
       <label for="snap">Grille</label>
       <select id="snap"><option value="0">libre</option><option value="0.1">0,1 mm</option><option value="0.5">0,5 mm</option><option value="1" selected>1 mm</option><option value="2">2 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select>
+      <label for="rsnap">Angle</label>
+      <select id="rsnap" title="Pas de rotation du manipulateur"><option value="0">libre</option><option value="5">5°</option><option value="15" selected>15°</option><option value="45">45°</option><option value="90">90°</option></select>
       <label for="bed">Plateau</label>
       <select id="bed"><option value="180,180,180">Bambu A1 mini (180×180×180)</option><option value="256,256,256" selected>Bambu A1 / P1S / X1C (256×256×256)</option><option value="325,320,325">Bambu H2D (325×320×325)</option><option value="220,220,250">220×220×250</option><option value="250,210,220">250×210×220</option><option value="300,300,400">300×300×400</option></select>
       <button class="b" id="bWire" title="Filaire">Filaire</button>
+      <button class="b" id="bOver" title="Colorer en rose vif les surplombs qui demanderont des supports">Surplombs</button>
     </div>
     <div id="mlabel" hidden></div>
+    <div id="dlabel" hidden></div>
     <div id="mhelp" hidden>Clique deux points pour mesurer. Échap pour quitter.</div>
     <div id="drop" hidden>Dépose ton fichier STL, OBJ ou projet</div>
   </div>
@@ -166,6 +187,11 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
     <div style="display:flex;gap:6px"><button class="b" id="skcancel">Annuler</button><button class="b pri" id="skok">Créer la forme</button></div>
   </div>
 </div></div>
+<div id="chk" hidden><div>
+  <h2 style="margin:0 0 8px;font-size:20px">Vérifier avant d'imprimer</h2>
+  <div id="chkbody"></div>
+  <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:12px"><button class="b" id="bChkClose">Fermer</button><button class="b pri" id="bChkExport">Exporter en 3MF</button></div>
+</div></div>
 <div id="help" hidden><div>
   <h2 style="margin:0 0 6px;font-size:20px">Aide</h2>
   <p class="note" style="font-size:14px">La notice complète (installation, toutes les fonctions, impression sur une Bambu Lab) : <a href="https://toine25.github.io/atelier-3d/aide.html" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">ouvrir la notice</a>.</p>
@@ -184,6 +210,14 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
     <tr><td>Grouper / Dégrouper</td><td><kbd>Ctrl</kbd>+<kbd>G</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td></tr>
     <tr><td>Annuler / Rétablir</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td></tr>
     <tr><td>Mesurer</td><td><kbd>M</kbd></td></tr>
+    <tr><td>Poser sur une face (clic sur la face)</td><td><kbd>L</kbd></td></tr>
+    <tr><td>Faire tomber sur l'objet du dessous</td><td><kbd>D</kbd></td></tr>
+    <tr><td>Ranger le plateau</td><td><kbd>A</kbd></td></tr>
+    <tr><td>Vérifier avant d'imprimer</td><td><kbd>V</kbd></td></tr>
+    <tr><td>Isoler la sélection / tout réafficher</td><td><kbd>I</kbd></td></tr>
+    <tr><td>Vues : 3D, face, arrière, droite, gauche, dessus, dessous</td><td><kbd>0</kbd> <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd></td></tr>
+    <tr><td>Vue sans perspective</td><td><kbd>O</kbd></td></tr>
+    <tr><td>Dans un champ de cote</td><td>calculs (<kbd>40/2+3</kbd>), <kbd>↑</kbd> <kbd>↓</kbd> pour ajuster (<kbd>Shift</kbd> ×10)</td></tr>
     <tr><td>Cadrer la sélection</td><td><kbd>F</kbd></td></tr>
     <tr><td>Enregistrer / Ouvrir</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>O</kbd></td></tr>
   </table>
@@ -328,7 +362,7 @@ const snap = () => JSON.stringify({doc, sel});
 function commit(){
   const s = snap();
   if (hist[hi] === s) return;
-  hist.splice(hi+1); hist.push(s); if (hist.length > 80) hist.shift(); hi = hist.length-1;
+  hist.splice(hi+1); hist.push(s); if (hist.length > 200) hist.shift(); hi = hist.length-1;
   autosave(); sync();
 }
 function restore(s){ const o = JSON.parse(s); doc = o.doc; sel = o.sel.filter(id => find(id)); sync(); autosave(); }
@@ -400,8 +434,9 @@ const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 view.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 5000);
-camera.up.set(0,0,1);
+const persp = new THREE.PerspectiveCamera(40, 1, 0.5, 5000); persp.up.set(0,0,1);
+const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -8000, 8000); ortho.up.set(0,0,1); ortho.userData.h = 300;
+let camera = persp;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-120,-200,300); scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, .5); fill.position.set(200,150,80); scene.add(fill);
@@ -409,7 +444,7 @@ const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enableDamping = true; orbit.dampingFactor = .15; orbit.screenSpacePanning = true;
 orbit.mouseButtons = {LEFT:THREE.MOUSE.ROTATE, MIDDLE:THREE.MOUSE.DOLLY, RIGHT:THREE.MOUSE.PAN};
 const tc = new TransformControls(camera, renderer.domElement);
-tc.setTranslationSnap(1); tc.setRotationSnap(15*D2R); tc.setSize(.9);
+tc.setTranslationSnap(1); tc.setRotationSnap(15*D2R); tc.setScaleSnap(.05); tc.setSize(.9);
 scene.add(tc);
 const pivot = new THREE.Object3D(); scene.add(pivot);
 const selBox = new THREE.Box3Helper(new THREE.Box3(), 0x2f45ff); selBox.visible = false; scene.add(selBox);
@@ -429,7 +464,7 @@ function buildBed(){
   bedGroup.add(lines(minor, dark()?0x30353e:0xe4e7ec), lines(major, dark()?0x464c58:0xc3c8d1));
   bedGroup.add(lines([0,0,.02, 20,0,.02], 0xe0484d), lines([0,0,.02, 0,20,.02], 0x2e9d4f), lines([0,0,.02, 0,0,20], 0x2f6bff));
   const vol = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(X,Y,Z)), new THREE.LineBasicMaterial({color:dark()?0x3a404b:0xc9ced8, transparent:true, opacity:.6}));
-  vol.position.z = Z/2; bedGroup.add(vol);
+  vol.position.z = Z/2; bedGroup.add(vol); bedGroup.userData.vol = vol;
   scene.add(bedGroup);
   scene.background = new THREE.Color(dark()?0x101216:0xe9edf3);
   need = true;
@@ -456,7 +491,7 @@ function sync(){
   }
   for (const [id,m] of meshes) if (!seen.has(id)){ world.remove(m); if (m.material !== holeMat) m.material.dispose(); meshes.delete(id); cache.delete(id); }
   sel = sel.filter(id => find(id));
-  placePivot(); renderSide(); renderStat(); updateButtons();
+  placePivot(); if (overhang.on) buildOverhang(); renderSide(); renderStat(); updateButtons();
   $('#hint').hidden = doc.objs.length > 0;
   need = true;
 }
@@ -466,7 +501,7 @@ function worldBox(ids){
   return b;
 }
 function placePivot(){
-  if (meas.on){ tc.detach(); selBox.visible = false; return; }
+  if (meas.on || flat.on){ tc.detach(); selBox.visible = false; return; }
   const ids = sel.filter(id => !find(id).locked);
   if (!ids.length){ tc.detach(); selBox.visible = false; return; }
   const b = worldBox(sel);
@@ -485,15 +520,26 @@ function placePivot(){
 let dragStart = null;
 tc.addEventListener('dragging-changed', e => {
   orbit.enabled = !e.value;
-  if (e.value){ dragStart = {pv: pivot.matrixWorld.clone(), m: sel.filter(id=>!find(id).locked).map(id => [id, matOf(find(id))])}; }
-  else { dragStart = null; commit(); }
+  if (e.value){ dragStart = {pv: pivot.matrixWorld.clone(), p0: pivot.position.clone(), q0: pivot.quaternion.clone(), m: sel.filter(id=>!find(id).locked).map(id => [id, matOf(find(id))])}; }
+  else { dragStart = null; $('#dlabel').hidden = true; commit(); }
 });
+let lastPtr = {x:0, y:0};
+view.addEventListener('pointermove', e => { const r = view.getBoundingClientRect(); lastPtr = {x:e.clientX-r.left, y:e.clientY-r.top}; });
+function dragLabel(){
+  const el = $('#dlabel'); if (!dragStart) return;
+  let h;
+  if (tc.mode === 'translate'){ const d = pivot.position.clone().sub(dragStart.p0); h = `<span class="cx">X ${fmtS(d.x)}</span> <span class="cy">Y ${fmtS(d.y)}</span> <span class="cz">Z ${fmtS(d.z)}</span> mm`; }
+  else if (tc.mode === 'rotate'){ const q = pivot.quaternion.clone().multiply(dragStart.q0.clone().invert()); let a = 2*Math.acos(Math.min(1, Math.abs(q.w)))/D2R; h = `${fmt(a)}°`; }
+  else { const s = worldBox(sel).getSize(new THREE.Vector3()); h = `${fmt(s.x)} × ${fmt(s.y)} × ${fmt(s.z)} mm`; }
+  el.innerHTML = h; el.style.left = lastPtr.x + 'px'; el.style.top = lastPtr.y + 'px'; el.hidden = false;
+}
+const fmtS = v => (v > 0.004 ? '+' : '') + fmt(v);
 tc.addEventListener('objectChange', () => {
   if (!dragStart) return;
   pivot.updateMatrixWorld();
   const delta = pivot.matrixWorld.clone().multiply(dragStart.pv.clone().invert());
   for (const [id, m0] of dragStart.m){ setFromMatrix(find(id), delta.clone().multiply(m0)); const n=find(id), m=meshes.get(id); m.position.set(...n.p); m.rotation.set(n.r[0]*D2R,n.r[1]*D2R,n.r[2]*D2R); m.scale.set(...n.s); }
-  selBox.box.copy(worldBox(sel)); renderStat(true); need = true;
+  selBox.box.copy(worldBox(sel)); renderStat(true); dragLabel(); if (overhang.on) buildOverhang(); need = true;
 });
 function setFromMatrix(n, m){
   const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
@@ -509,6 +555,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX-down.x, e.clientY-down.y) > 5 || tc.axis) { down = null; return; }
   down = null;
   if (meas.on) return measurePick(e);
+  if (flat.on) return flatPick(e);
   const r = renderer.domElement.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1), camera);
   const hit = ray.intersectObjects([...meshes.values()].filter(m => m.visible), false)[0];
@@ -524,18 +571,46 @@ function frame(ids){
   if (b.isEmpty()) b.set(new THREE.Vector3(-bed[0]/2,-bed[1]/2,0), new THREE.Vector3(bed[0]/2,bed[1]/2,30));
   const c = b.getCenter(new THREE.Vector3()), r = Math.max(b.getSize(new THREE.Vector3()).length()/2, 15);
   const dir = camera.position.clone().sub(orbit.target).normalize();
-  orbit.target.copy(c); camera.position.copy(c).addScaledVector(dir, r/Math.sin(camera.fov*D2R/2)*1.05); need = true;
+  const dist = r/Math.sin(persp.fov*D2R/2)*1.05;
+  orbit.target.copy(c); camera.position.copy(c).addScaledVector(dir, dist);
+  if (camera === ortho){ ortho.userData.h = r*2.3; ortho.zoom = 1; resize(); }
+  need = true;
 }
+const VIEWS = {iso:[-.55,-1,.75], top:[0,-0.0001,1], bottom:[0,0.0001,-1], front:[0,-1,0.0001], back:[0,1,0.0001], right:[1,0,0.0001], left:[-1,0,0.0001]};
 function setView(v){
   if (v === 'fit') return frame(sel);
-  const d = {iso:[-.55,-1,.75], top:[0,-0.0001,1], front:[0,-1,0.0001], right:[1,0,0.0001]}[v];
+  if (v === 'ortho') return setOrtho(camera !== ortho);
+  const d = VIEWS[v]; if (!d) return;
   const dist = camera.position.distanceTo(orbit.target) || 400;
   camera.position.copy(orbit.target).addScaledVector(new THREE.Vector3(...d).normalize(), dist);
+  camera.up.set(0, 0, 1); if (v === 'top' || v === 'bottom') camera.up.set(0, v === 'top' ? 1 : -1, 0);
+  camera.lookAt(orbit.target); camera.up.set(0, 0, 1);
   need = true;
+}
+/* vue sans perspective (orthographique) : même cadrage qu'avant la bascule */
+function viewSpan(){ return camera === ortho ? ortho.userData.h/ortho.zoom : 2*camera.position.distanceTo(orbit.target)*Math.tan(persp.fov*D2R/2); }
+function setOrtho(on){
+  if (on === (camera === ortho)) return;
+  const span = viewSpan(), dir = camera.position.clone().sub(orbit.target).normalize();
+  const dist = span/2/Math.tan(persp.fov*D2R/2), next = on ? ortho : persp;
+  next.position.copy(orbit.target).addScaledVector(dir, dist); next.quaternion.copy(camera.quaternion);
+  if (on){ ortho.userData.h = span; ortho.zoom = 1; }
+  camera = next; orbit.object = camera; tc.camera = camera;
+  $('#bOrtho').classList.toggle('on', on); resize(); orbit.update(); need = true;
 }
 
 /* ---------- Actions ---------- */
-function add(type){ const n = newNode(type); doc.objs.push(n); sel = [n.id]; commit(); }
+function add(type){ const n = newNode(type); placeFree(n); doc.objs.push(n); sel = [n.id]; commit(); }
+/* une nouvelle forme arrive dans une place libre du plateau, en spirale autour du centre */
+function placeFree(n){
+  const g = geoOf(n), bb = g.boundingBox, hx = (bb.max.x-bb.min.x)/2, hy = (bb.max.y-bb.min.y)/2;
+  const boxes = doc.objs.filter(o => !o.hidden).map(o => worldBox([o.id])).filter(b => !b.isEmpty());
+  const free = (x, y) => boxes.every(b => x+hx+3 < b.min.x || x-hx-3 > b.max.x || y+hy+3 < b.min.y || y-hy-3 > b.max.y);
+  const st = 10;
+  for (let r = 0; r <= 12; r++) for (let i = -r; i <= r; i++) for (const [x, y] of [[i,-r],[i,r],[-r,i],[r,i]]){
+    const px = x*st, py = y*st; if (Math.abs(px)+hx > bed[0]/2 || Math.abs(py)+hy > bed[1]/2) continue;
+    if (free(px, py)){ n.p[0] = px; n.p[1] = py; return; } }
+}
 function del(){ if (!sel.length) return; doc.objs = doc.objs.filter(o => !sel.includes(o.id)); sel = []; commit(); }
 function cloneNode(n){ const c = JSON.parse(JSON.stringify(n)); const re = x => { x.id = uid(); (x.kids||[]).forEach(re); }; re(c); return c; }
 function duplicate(list = sel.map(find), off = true){
@@ -587,9 +662,16 @@ function bakeSel(){ // transformer en maillage simple (plus léger)
 
 /* ---------- Panneau de droite ---------- */
 const side = $('#side');
-const numIn = (key, v, cls='', step='any', min='') => `<div class="f ${cls}"><span>${cls?cls.slice(1).toUpperCase():''}</span><input type="number" step="${step}" ${min!==''?`min="${min}"`:''} data-k="${key}" value="${r2(v)}"></div>`;
+const numIn = (key, v, cls='', step=1, min='') => `<div class="f ${cls}"><span>${cls?cls.slice(1).toUpperCase():''}</span><input type="text" inputmode="decimal" class="num" data-step="${step==='any'?1:step}" ${min!==''?`data-min="${min}"`:''} data-k="${key}" value="${fmtIn(v)}" title="Accepte un calcul : 40/2+3. Flèches haut/bas pour ajuster"></div>`;
+const fmtIn = v => String(r2(v)).replace('.', ',');
+/* calcul dans les champs : chiffres, virgule, + - * / ( ) seulement */
+function evalNum(str){
+  const t = String(str).trim().replace(/,/g, '.').replace(/[×x]/g, '*').replace(/÷/g, '/');
+  if (!t || /[^0-9.+\-*/() eE]/.test(t)) return NaN;
+  try { const v = Function('"use strict";return (' + t + ')')(); return typeof v === 'number' && isFinite(v) ? v : NaN; } catch(e){ return NaN; }
+}
 const pat = {m:'lin', n:4, dx:25, dy:0, dz:0, cx:0, cy:0, ang:360};
-const patIn = (k, cls) => `<div class="f ${cls}"><span>${cls.slice(1).toUpperCase()}</span><input type="number" step="any" data-pk="${k}" value="${pat[k]}"></div>`;
+const patIn = (k, cls) => `<div class="f ${cls}"><span>${cls.slice(1).toUpperCase()}</span><input type="text" inputmode="decimal" class="num" data-step="1" data-pk="${k}" value="${fmtIn(pat[k])}"></div>`;
 function makePattern(){
   const n = find(sel[0]); if (!n) return;
   const N = Math.max(2, Math.min(200, pat.n|0)), out = [n.id];
@@ -626,15 +708,18 @@ function renderSide(){
     <h2>Rotation (°)</h2><div class="xyz">${numIn('r.0',n.r[0],'fx',15)}${numIn('r.1',n.r[1],'fy',15)}${numIn('r.2',n.r[2],'fz',15)}</div>
     <h2>Échelle (%)</h2><div class="xyz">${numIn('s.0',n.s[0]*100,'fx',5)}${numIn('s.1',n.s[1]*100,'fy',5)}${numIn('s.2',n.s[2]*100,'fz',5)}</div>
     <h2>Actions</h2><div class="acts">
-      <button class="b" data-a="floor">Poser sur le plateau</button><button class="b" data-a="center">Centrer</button>
+      <button class="b" data-a="floor" title="P">Poser sur le plateau</button><button class="b" data-a="drop" title="D : descend jusqu'à l'objet du dessous">Faire tomber</button><button class="b" data-a="flat" title="L">Poser sur une face</button><button class="b" data-a="center">Centrer</button>
       <button class="b" data-a="dup">Dupliquer</button><button class="b" data-a="mx">Miroir X</button><button class="b" data-a="my">Miroir Y</button><button class="b" data-a="mz">Miroir Z</button>
       ${n.type==='group'?'<button class="b" data-a="ungroup">Dégrouper</button>':''}${n.type!=='mesh'&&n.type==='group'?'<button class="b" data-a="bake">Figer en maillage</button>':''}
       <button class="b" data-a="lock">${n.locked?'Déverrouiller':'Verrouiller'}</button><button class="b" data-a="del" style="color:var(--hole)">Supprimer</button></div>
+    ${n.hole ? '' : `<h2>Couper à une hauteur</h2>
+    <div class="row"><label>Hauteur Z</label><input type="text" inputmode="decimal" class="num" data-step="1" data-cut value="${fmtIn(cutZ ?? (b.isEmpty() ? 0 : (b.min.z+b.max.z)/2))}" title="Hauteur de coupe en mm depuis le plateau"></div>
+    <div class="acts"><button class="b" data-a="cut">Couper</button><button class="b" data-a="cutflip" title="Le haut est retourné et posé à côté, prêt à imprimer">Couper et retourner le haut</button></div>`}
     <h2>Réseau de copies</h2>
     <div class="seg" style="margin-bottom:6px"><button data-pm="lin" class="${pat.m==='lin'?'on':''}">En ligne</button><button data-pm="circ" class="${pat.m==='circ'?'on':''}">En cercle</button></div>
-    <div class="row"><label>Nombre</label><input type="number" min="2" step="1" data-pk="n" value="${pat.n}"></div>
+    <div class="row"><label>Nombre</label><input type="text" inputmode="decimal" class="num" data-step="1" data-pk="n" value="${pat.n}"></div>
     ${pat.m==='lin' ? `<div class="row"><label>Pas (mm)</label><div class="xyz">${patIn('dx','fx')}${patIn('dy','fy')}${patIn('dz','fz')}</div></div>`
-      : `<div class="row"><label>Centre</label><div class="xyz">${patIn('cx','fx')}${patIn('cy','fy')}<span></span></div></div><div class="row"><label>Angle total</label><input type="number" step="15" data-pk="ang" value="${pat.ang}"></div>`}
+      : `<div class="row"><label>Centre</label><div class="xyz">${patIn('cx','fx')}${patIn('cy','fy')}<span></span></div></div><div class="row"><label>Angle total</label><input type="text" inputmode="decimal" class="num" data-step="15" data-pk="ang" value="${fmtIn(pat.ang)}"></div>`}
     ${pat.m==='circ'?'<p class="note">Les copies tournent autour du centre choisi (0, 0 = milieu du plateau).</p>':''}
     <div class="acts"><button class="b" data-a="pattern">Créer ${pat.n-1} copie${pat.n>2?'s':''}</button></div>`;
   } else if (sel.length > 1){
@@ -652,10 +737,12 @@ function renderSide(){
 }
 side.addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.pk){ const v = parseFloat(t.value.replace(',','.')); if (isFinite(v)) pat[t.dataset.pk] = v; return renderSide(); }
+  if (t.dataset.cut !== undefined){ const v = evalNum(t.value); if (isFinite(v)) cutZ = v; return; }
+  if (t.dataset.pk){ const v = evalNum(t.value); if (isFinite(v)) pat[t.dataset.pk] = v; return renderSide(); }
   const k = t.dataset.k; if (!k || sel.length !== 1) return;
-  const n = find(sel[0]); const v = t.type === 'number' ? parseFloat(t.value.replace(',','.')) : t.value;
-  if (t.type === 'number' && !isFinite(v)) return renderSide();
+  const isNum = t.classList.contains('num');
+  const n = find(sel[0]); const v = isNum ? evalNum(t.value) : t.value;
+  if (isNum && !isFinite(v)){ toast('Valeur non comprise : ' + t.value); return renderSide(); }
   const [a, b] = k.split('.');
   const minZ = () => { const g = baked(n); g.computeBoundingBox(); return g.boundingBox.min.z; }, z0 = (a === 'prm' || a === 's' || a === 'size') ? minZ() : null;
   if (a === 'name') n.name = v || n.name;
@@ -669,7 +756,18 @@ side.addEventListener('change', e => {
   if (z0 !== null) n.p[2] = r2(n.p[2] + z0 - minZ()); // la base reste au même niveau
   commit();
 });
-side.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); });
+side.addEventListener('dblclick', e => { const it = e.target.closest('.it'); if (!it) return; sel = [+it.dataset.id]; sync(); const nm = $('#nm'); if (nm){ nm.focus(); nm.select(); } });
+side.addEventListener('keydown', e => {
+  const t = e.target; if (t.tagName !== 'INPUT') return;
+  if (e.key === 'Enter') t.blur();
+  else if (e.key === 'Escape') { t.blur(); renderSide(); }
+  else if (t.classList.contains('num') && (e.key === 'ArrowUp' || e.key === 'ArrowDown')){
+    e.preventDefault(); const v = evalNum(t.value); if (!isFinite(v)) return;
+    const st = (+t.dataset.step || 1) * (e.shiftKey ? 10 : e.altKey ? .1 : 1) * (e.key === 'ArrowUp' ? 1 : -1);
+    let nv = r2(v + st); if (t.dataset.min !== undefined) nv = Math.max(+t.dataset.min, nv);
+    t.value = fmtIn(nv); t.dispatchEvent(new Event('change', {bubbles:true}));
+  }
+});
 side.addEventListener('click', e => {
   const t = e.target.closest('button, .it'); if (!t) return;
   if (t.dataset.eye){ const o = find(+t.dataset.eye); o.hidden = !o.hidden; return commit(); }
@@ -679,7 +777,7 @@ side.addEventListener('click', e => {
   if (t.dataset.al){ const [ax, w] = t.dataset.al.split(',').map(Number); return align(ax, w); }
   const a = t.dataset.a;
   const acts = {solid:()=>{sel.forEach(id=>find(id).hole=false);commit()}, hole:()=>{sel.forEach(id=>find(id).hole=true);commit()}, floor:toFloor, center:toCenter, dup:()=>duplicate(), mx:()=>mirror(0), my:()=>mirror(1), mz:()=>mirror(2),
-    del, pattern:makePattern, editsk:()=>openSketch(find(sel[0])), group:()=>group('union'), sub:()=>group('sub'), inter:()=>group('inter'), ungroup, bake:bakeSel, lock:()=>{const n=find(sel[0]); n.locked=!n.locked; commit();}};
+    del, pattern:makePattern, drop:dropSel, flat:()=>setFlat(true), cut:()=>cutSel(false), cutflip:()=>cutSel(true), editsk:()=>openSketch(find(sel[0])), group:()=>group('union'), sub:()=>group('sub'), inter:()=>group('inter'), ungroup, bake:bakeSel, lock:()=>{const n=find(sel[0]); n.locked=!n.locked; commit();}};
   acts[a] && acts[a]();
 });
 
@@ -697,11 +795,15 @@ function renderStat(light){
   let h = `<span>${sel.length ? (sel.length===1 ? esc(find(sel[0]).name) : sel.length+' objets') : 'Tout le plateau'}</span>`;
   if (!b.isEmpty()){
     const s = b.getSize(new THREE.Vector3());
-    const {v, tris} = light ? lastVol : (lastVol = volumeOf(ids));
-    h += `<span>Taille <b>${fmt(s.x)} × ${fmt(s.y)} × ${fmt(s.z)} mm</b></span><span>Volume <b>${fmt(v/1000)} cm³</b></span><span title="PLA plein à 1,24 g/cm³ ; avec un remplissage de 20 % compte environ 30 à 40 % de ce poids">PLA plein <b>≈ ${fmt(v/1000*1.24)} g</b></span><span>${tris.toLocaleString('fr-FR')} triangles</span>`;
-    const all = worldBox(doc.objs.filter(o=>!o.hole).map(o=>o.id));
-    if (!all.isEmpty() && (all.min.x < -bed[0]/2-.01 || all.max.x > bed[0]/2+.01 || all.min.y < -bed[1]/2-.01 || all.max.y > bed[1]/2+.01 || all.max.z > bed[2]+.01)) h += `<span class="w">Dépasse du plateau</span>`;
+    if (!light){ const {tris} = volumeOf(ids), est = estimate(ids); lastVol = {v: est.v, tris, g: est.g, m: est.m}; }
+    const {v, tris, g, m} = lastVol;
+    h += `<span>Taille <b>${fmt(s.x)} × ${fmt(s.y)} × ${fmt(s.z)} mm</b></span><span>Volume <b>${fmt(v/1000)} cm³</b></span><span title="Parois 0,8 mm, remplissage ${doc.infill ?? 15} % (réglable dans Vérifier). PLA plein : ${fmt(v/1000*1.24)} g">PLA <b>≈ ${fmt(g)} g</b> · ${fmt(m)} m</span><span>${tris.toLocaleString('fr-FR')} triangles</span>`;
+    const all = worldBox(doc.objs.filter(o=>!o.hole).map(o=>o.id)), out = outOfBed();
+    if (out) h += `<span class="w">Dépasse du plateau</span>`;
+    if (bedGroup?.userData.vol){ bedGroup.userData.vol.material.color.set(out ? 0xd22f4e : (dark()?0x3a404b:0xc9ced8)); bedGroup.userData.vol.material.opacity = out ? 1 : .6; }
     if (!all.isEmpty() && all.min.z < -.01) h += `<span class="w">Sous le plateau : touche P pour poser</span>`;
+    else if (!light && floating().length) h += `<span class="w">Objet en l'air : touche D pour le faire tomber</span>`;
+    if (overhang.on) h += `<span>Surplombs <b>${fmt(overhang.area/100)} cm²</b></span>`;
   }
   $('#stat').innerHTML = h;
 }
@@ -729,7 +831,7 @@ function zip(files){ // archive sans compression
 }
 function printable(){
   const ids = (sel.length ? sel : doc.objs.map(o=>o.id)).filter(id => { const n = find(id); return !n.hole && !n.hidden; });
-  return ids.map(id => ({name: find(id).name, g: baked(find(id))}));
+  return ids.map(id => ({name: find(id).name, c: find(id).c, g: baked(find(id))}));
 }
 function toSTL(parts){
   const tris = parts.reduce((a,p) => a + p.g.attributes.position.count/3, 0);
@@ -750,14 +852,17 @@ function toOBJ(parts){
 }
 function to3MF(parts){
   const x = t => esc(t); let objs = '', items = '';
-  parts.forEach(({name, g}, k) => { const m = mergeVertices(new THREE.BufferGeometry().setAttribute('position', g.attributes.position.clone()), 1e-4), a = m.attributes.position.array, ix = m.index.array;
+  const cols = [...new Set(parts.map(p => (/^#[0-9a-f]{6}$/i.test(p.c||'') ? p.c : '#9aa1ad').toUpperCase()))];
+  const mats = `<basematerials id="1">${cols.map((c,i) => `<base name="Couleur ${i+1}" displaycolor="${c}"/>`).join('')}</basematerials>`;
+  parts.forEach(({name, c, g}, k) => { const m = mergeVertices(new THREE.BufferGeometry().setAttribute('position', g.attributes.position.clone()), 1e-4), a = m.attributes.position.array, ix = m.index.array;
     let v = '', t = ''; for (let i=0;i<a.length;i+=3) v += `<vertex x="${+a[i].toFixed(4)}" y="${+a[i+1].toFixed(4)}" z="${+a[i+2].toFixed(4)}"/>`;
     for (let i=0;i<ix.length;i+=3) t += `<triangle v1="${ix[i]}" v2="${ix[i+1]}" v3="${ix[i+2]}"/>`;
-    objs += `<object id="${k+1}" name="${x(name)}" type="model"><mesh><vertices>${v}</vertices><triangles>${t}</triangles></mesh></object>`; items += `<item objectid="${k+1}"/>`; });
+    const pi = Math.max(0, cols.indexOf((c||'#9aa1ad').toUpperCase()));
+    objs += `<object id="${k+2}" name="${x(name)}" type="model" pid="1" pindex="${pi}"><mesh><vertices>${v}</vertices><triangles>${t}</triangles></mesh></object>`; items += `<item objectid="${k+2}"/>`; });
   return zip([
     {name:'[Content_Types].xml', data:'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'},
     {name:'_rels/.rels', data:'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'},
-    {name:'3D/3dmodel.model', data:`<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="fr-FR" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>${objs}</resources><build>${items}</build></model>`}]);
+    {name:'3D/3dmodel.model', data:`<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="fr-FR" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Atelier 3D</metadata><resources>${mats}${objs}</resources><build>${items}</build></model>`}]);
 }
 const dlP = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
 async function saveFile(filename, data){
@@ -799,8 +904,8 @@ async function importFiles(files){
       g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()), sz = g.boundingBox.getSize(new THREE.Vector3());
       g.translate(-c.x, -c.y, -c.z);
       const k = 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); meshStore.set(k, new Float32Array(g.attributes.position.array));
-      const n = {id:uid(), name:f.name.replace(/\.\w+$/,''), type:'mesh', geo:k, p:[0,0,r2(sz.z/2)], r:[0,0,0], s:[1,1,1], c:FIL[doc.objs.length%FIL.length], hole:false};
-      doc.objs.push(n); sel = [n.id]; commit(); frame(sel);
+      const n = {id:uid(), name:f.name.replace(/\.\w+$/,''), type:'mesh', src:'import', geo:k, p:[0,0,r2(sz.z/2)], r:[0,0,0], s:[1,1,1], c:FIL[doc.objs.length%FIL.length], hole:false};
+      placeFree(n); doc.objs.push(n); sel = [n.id]; commit(); frame(sel);
       if (g.attributes.position.count/3 > 300000) toast('Fichier lourd : les opérations booléennes seront lentes');
     } catch(e){ console.error(e); toast('Impossible de lire ' + f.name); }
   }
@@ -810,12 +915,18 @@ async function importFiles(files){
 let toastT; function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3200); }
 $('#rail').innerHTML = Object.entries(PRIMS).filter(([,P]) => !P.hide).map(([k,P]) => `<button class="tool" data-add="${k}" title="Ajouter : ${P.n}">${svgIcon(k)}${P.n}</button>`).join('') +
   `<button class="tool hole" data-add="cyl" data-hole="1" title="Ajouter un trou rond">${svgIcon('cyl')}Trou rond</button><button class="tool hole" data-add="box" data-hole="1" title="Ajouter un trou carré">${svgIcon('box')}Trou carré</button><button class="tool" data-sketch="1" title="Dessiner un profil à extruder ou à faire tourner">${svgIcon('sketch')}Esquisse</button>`;
-$('#rail').addEventListener('click', e => { if (e.target.closest('[data-sketch]')) return openSketch(null); const t = e.target.closest('[data-add]'); if (!t) return; const n = newNode(t.dataset.add); if (t.dataset.hole){ n.hole = true; n.name = 'Trou ' + (doc.objs.filter(o=>o.hole).length+1); if (n.type==='cyl') n.prm.r = 3; } doc.objs.push(n); sel = [n.id]; commit(); });
+$('#rail').addEventListener('click', e => { if (e.target.closest('[data-sketch]')) return openSketch(null); const t = e.target.closest('[data-add]'); if (!t) return; const n = newNode(t.dataset.add); if (t.dataset.hole){ n.hole = true; n.name = 'Trou ' + (doc.objs.filter(o=>o.hole).length+1); if (n.type==='cyl') n.prm.r = 3; } placeFree(n); doc.objs.push(n); sel = [n.id]; commit(); });
 $('#gz').addEventListener('click', e => { const m = e.target.closest('[data-m]')?.dataset.m; if (m) setMode(m); });
 function setMode(m){ tc.setMode(m); document.querySelectorAll('#gz .b').forEach(b => b.classList.toggle('on', b.dataset.m === m)); placePivot(); need = true; }
 $('#cams').addEventListener('click', e => { const v = e.target.closest('[data-v]')?.dataset.v; if (v) setView(v); });
 $('#snap').addEventListener('change', e => { const v = +e.target.value; tc.setTranslationSnap(v || null); });
 $('#bed').addEventListener('change', e => { bed = e.target.value.split(',').map(Number); doc.bed = bed; buildBed(); autosave(); renderStat(); });
+$('#rsnap').addEventListener('change', e => { const v = +e.target.value; tc.setRotationSnap(v ? v*D2R : null); });
+$('#bFlat').onclick = () => setFlat(!flat.on); $('#bArrange').onclick = arrange; $('#bCheck').onclick = openCheck; $('#bOver').onclick = () => setOverhang(!overhang.on);
+$('#bChkClose').onclick = () => $('#chk').hidden = true; $('#chk').addEventListener('click', e => { if (e.target.id === 'chk') $('#chk').hidden = true; const a = e.target.closest('[data-ck]')?.dataset.ck;
+  if (a === 'over'){ setOverhang(!overhang.on); openCheck(); } else if (a === 'arrange'){ arrange(); openCheck(); } else if (a === 'floor'){ const s0 = sel; sel = doc.objs.map(o=>o.id); toFloor(); sel = s0; sync(); openCheck(); } });
+$('#chk').addEventListener('change', e => { if (e.target.id === 'infill'){ doc.infill = +e.target.value; autosave(); renderStat(); openCheck(); } });
+$('#bChkExport').onclick = () => { $('#chk').hidden = true; exportAs('3mf'); };
 $('#bWire').addEventListener('click', e => { wire = !wire; e.target.classList.toggle('on', wire); sync(); });
 $('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
 $('#bGroup').onclick = () => group('union'); $('#bSub').onclick = () => group('sub'); $('#bInter').onclick = () => group('inter'); $('#bUngroup').onclick = ungroup;
@@ -830,8 +941,8 @@ $('#bExport').onclick = e => {
   const old = document.querySelector('.menu'); if (old) return old.remove();
   const m = document.createElement('div'); m.className = 'menu';
   const r = e.target.getBoundingClientRect(); m.style.left = Math.min(r.left, innerWidth-240)+'px'; m.style.top = r.bottom+4+'px';
-  m.innerHTML = `<button class="b" data-f="stl">STL<small>le plus courant, toutes les trancheuses</small></button><button class="b" data-f="3mf">3MF<small>plusieurs pièces, unités en mm</small></button><button class="b" data-f="obj">OBJ<small>pour d'autres logiciels 3D</small></button><small style="padding:6px 9px;max-width:240px">${sel.length ? 'Exporte la sélection.' : 'Exporte tout le plateau.'} Les trous seuls sont ignorés.</small>`;
-  m.onclick = ev => { const f = ev.target.closest('[data-f]')?.dataset.f; if (f){ m.remove(); exportAs(f); } };
+  m.innerHTML = `<button class="b" data-f="stl">STL<small>le plus courant, toutes les trancheuses</small></button><button class="b" data-f="3mf">3MF<small>plusieurs pièces, unités en mm</small></button><button class="b" data-f="obj">OBJ<small>pour d'autres logiciels 3D</small></button><small style="padding:6px 9px;max-width:240px">${sel.length ? 'Exporte la sélection.' : 'Exporte tout le plateau.'} Les trous seuls sont ignorés.</small>${(() => { const w = []; const nh = doc.objs.filter(o => o.hole && !o.hidden).length; if (nh) w.push(`${nh} trou${nh>1?'s':''} pas groupé${nh>1?'s':''} : il${nh>1?'s':''} ne percer${nh>1?'ont':'a'} rien`); if (outOfBed()) w.push('Ça dépasse du plateau choisi'); return w.length ? `<small class="warnx">⚠ ${w.join('<br>⚠ ')}</small><button class="b" data-f="check">Vérifier l'impression…<small>bilan complet avant d'exporter</small></button>` : ''; })()}`;
+  m.onclick = ev => { const f = ev.target.closest('[data-f]')?.dataset.f; if (f){ m.remove(); f === 'check' ? openCheck() : exportAs(f); } };
   document.body.append(m); setTimeout(() => addEventListener('pointerdown', function c(ev){ if (!m.contains(ev.target)){ m.remove(); removeEventListener('pointerdown', c); } }), 0);
 };
 ['dragenter','dragover'].forEach(t => view.addEventListener(t, e => { e.preventDefault(); $('#drop').hidden = false; }));
@@ -840,6 +951,7 @@ $('#bExport').onclick = e => {
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (!$('#sk').hidden){ if (e.key === 'Escape') skClose(); return; }
+  if (!$('#chk').hidden && e.key === 'Escape'){ $('#chk').hidden = true; return; }
   const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey, big = e.shiftKey ? 10 : 1;
   if (c && k === 'z' && !e.shiftKey){ e.preventDefault(); undo(); }
   else if (c && (k === 'y' || (k === 'z' && e.shiftKey))){ e.preventDefault(); redo(); }
@@ -852,8 +964,15 @@ addEventListener('keydown', e => {
   else if (c && k === 'o'){ e.preventDefault(); $('#file').click(); }
   else if (c) return;
   else if (k === 'delete' || k === 'backspace'){ e.preventDefault(); del(); }
-  else if (k === 'escape'){ if (meas.on) setMeasure(false); sel = []; sync(); $('#help').hidden = true; }
-  else if (k === 'm') setMeasure(!meas.on);
+  else if (k === 'escape'){ if (meas.on) setMeasure(false); if (flat.on) setFlat(false); sel = []; sync(); $('#help').hidden = true; $('#chk').hidden = true; }
+  else if (k === 'm'){ if (flat.on) setFlat(false); setMeasure(!meas.on); }
+  else if (k === 'l') setFlat(!flat.on);
+  else if (k === 'a') arrange();
+  else if (k === 'd' && sel.length) dropSel();
+  else if (k === 'v') openCheck();
+  else if (k === 'o') setOrtho(camera !== ortho);
+  else if (k === 'i') isolate();
+  else if (/^[0-6]$/.test(k)) setView(['iso','front','back','right','left','top','bottom'][+k]);
   else if (k === 'g') setMode('translate'); else if (k === 'r') setMode('rotate'); else if (k === 's') setMode('scale');
   else if (k === 'f') setView('fit'); else if (k === 'p' && sel.length) toFloor(); else if (k === 'h' && sel.length) toggleHole();
   else if (k === '?') $('#help').hidden = false;
@@ -935,9 +1054,181 @@ $('#skok').onclick = () => {
   sel = [n.id]; skClose(); commit();
 };
 
+/* ---------- Poser sur une face ---------- */
+const flat = {on:false};
+function setFlat(on){
+  if (on && meas.on) setMeasure(false);
+  flat.on = on; $('#bFlat').classList.toggle('on', on);
+  $('#mhelp').textContent = 'Clique la face qui doit toucher le plateau. Échap pour quitter.'; $('#mhelp').hidden = !on;
+  if (on) tc.detach(); else placePivot(); need = true;
+}
+function pickAt(e){
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1), camera);
+  return ray.intersectObjects([...meshes.values()].filter(m => m.visible), false)[0];
+}
+function flatPick(e){
+  const hit = pickAt(e); if (!hit) return;
+  const n = find(hit.object.userData.id); if (n.locked) return toast('Objet verrouillé');
+  const nw = hit.face.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(nw, new THREE.Vector3(0,0,-1));
+  const c = worldBox([n.id]).getCenter(new THREE.Vector3());
+  const m = new THREE.Matrix4().makeTranslation(c.x,c.y,c.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-c.x,-c.y,-c.z)).multiply(matOf(n));
+  setFromMatrix(n, m); sync();
+  const b = worldBox([n.id]); n.p[2] = r2(n.p[2] - b.min.z);
+  sel = [n.id]; setFlat(false); commit(); toast('Posé à plat sur la face choisie');
+}
+
+/* ---------- Faire tomber sur l'objet du dessous ou le plateau ---------- */
+function sampleVerts(g, max = 700){
+  const a = g.attributes.position.array, cnt = a.length/3, st = Math.max(1, Math.floor(cnt/max)), out = [];
+  for (let i = 0; i < cnt; i += st) out.push(new THREE.Vector3(a[i*3], a[i*3+1], a[i*3+2]));
+  return out;
+}
+function dropSel(){
+  const ids = sel.filter(id => !find(id).locked); if (!ids.length) return;
+  world.updateMatrixWorld(true);
+  for (const id of ids){
+    const self = meshes.get(id), b = worldBox([id]); if (b.isEmpty()) continue;
+    const others = [...meshes.values()].filter(m => m.visible && !ids.includes(m.userData.id) && !find(m.userData.id).hole && new THREE.Box3().setFromObject(m).max.z <= b.min.z + .5*(b.max.z-b.min.z) && (() => { const o = new THREE.Box3().setFromObject(m); return o.max.x > b.min.x && o.min.x < b.max.x && o.max.y > b.min.y && o.min.y < b.max.y; })());
+    let d = b.min.z; // au pire jusqu'au plateau
+    if (others.length){
+      const rc = new THREE.Raycaster(), down = new THREE.Vector3(0,0,-1), up = new THREE.Vector3(0,0,1);
+      for (const v of sampleVerts(baked(find(id)))){ rc.set(v.clone().setZ(v.z+.001), down); const h = rc.intersectObjects(others, false)[0]; if (h) d = Math.min(d, h.distance-.001); }
+      for (const o of others){ for (const v of sampleVerts(baked(find(o.userData.id)))){ if (v.x < b.min.x || v.x > b.max.x || v.y < b.min.y || v.y > b.max.y) continue;
+        rc.set(v.clone().setZ(v.z-.001), up); const h = rc.intersectObject(self, false)[0]; if (h) d = Math.min(d, h.distance-.001); } }
+    }
+    find(id).p[2] = r2(find(id).p[2] - Math.max(0, d));
+  }
+  commit();
+}
+
+/* ---------- Ranger le plateau ---------- */
+function arrange(){
+  const items = doc.objs.filter(o => !o.hidden && !o.locked).map(o => { const b = worldBox([o.id]); return {o, b, s: b.getSize(new THREE.Vector3())}; }).filter(x => !x.b.isEmpty());
+  if (!items.length) return;
+  const gap = 5, W = bed[0] - 10; items.sort((a, b) => b.s.y - a.s.y || b.s.x - a.s.x);
+  let x = 0, y = 0, rowH = 0, maxW = 0; const place = [];
+  for (const it of items){
+    if (x > 0 && x + it.s.x > W){ y += rowH + gap; x = 0; rowH = 0; }
+    place.push([it, x, y]); x += it.s.x + gap; rowH = Math.max(rowH, it.s.y); maxW = Math.max(maxW, x - gap);
+  }
+  const totH = y + rowH, ox = -maxW/2, oy = -totH/2;
+  for (const [it, px, py] of place){ const n = it.o;
+    n.p[0] = r2(n.p[0] + ox + px - it.b.min.x); n.p[1] = r2(n.p[1] + oy + py - it.b.min.y); n.p[2] = r2(n.p[2] - it.b.min.z); }
+  commit(); frame();
+  toast(totH > bed[1] || maxW > bed[0] ? 'Tout ne tient pas sur ce plateau : imprime en plusieurs fois' : `${items.length} objet${items.length>1?'s':''} rangé${items.length>1?'s':''} sur le plateau`);
+}
+
+/* ---------- Isoler ---------- */
+function isolate(){
+  const others = doc.objs.filter(o => !sel.includes(o.id));
+  if (sel.length && others.some(o => !o.hidden)){ others.forEach(o => { if (!o.hidden){ o.hidden = true; o.iso = 1; } }); toast('Sélection isolée : I pour tout réafficher'); }
+  else doc.objs.forEach(o => { if (o.iso || !sel.length){ o.hidden = false; delete o.iso; } });
+  commit();
+}
+
+/* ---------- Surplombs (faces qui auront besoin de supports) ---------- */
+const overhang = {on:false, ang:45, mesh:null, area:0};
+function overhangTris(ids){
+  const lim = -Math.sin(overhang.ang*D2R), out = []; let area = 0;
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3();
+  for (const id of ids){ const n = find(id); if (!n || n.hole || n.hidden) continue; const a = baked(n).attributes.position.array;
+    for (let i = 0; i < a.length; i += 9){ A.fromArray(a,i); B.fromArray(a,i+3); C.fromArray(a,i+6);
+      N.subVectors(B,A).cross(C.clone().sub(A)); const l = N.length(); if (l < 1e-9) continue;
+      if (N.z/l < lim && Math.max(A.z,B.z,C.z) > .05){ for (let j=0;j<9;j++) out.push(a[i+j]); area += l/2; } } }
+  return {pos: new Float32Array(out), area};
+}
+function buildOverhang(){
+  if (overhang.mesh){ scene.remove(overhang.mesh); overhang.mesh.geometry.dispose(); overhang.mesh = null; }
+  if (!overhang.on) return;
+  const {pos, area} = overhangTris(doc.objs.map(o => o.id)); overhang.area = area;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  overhang.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:0xff10c8, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2, transparent:true, opacity:.85}));
+  overhang.mesh.renderOrder = 3; scene.add(overhang.mesh); need = true;
+}
+function setOverhang(on){ overhang.on = on; $('#bOver').classList.toggle('on', on); buildOverhang(); if (on) toast(`Surplombs au-delà de ${overhang.ang}° en rose vif : ces zones auront besoin de supports`); }
+
+/* ---------- Contrôles : arêtes ouvertes, flotte, surface ---------- */
+function openEdges(n){
+  const a = baked(n).attributes.position.array, key = i => `${Math.round(a[i]*1e3)},${Math.round(a[i+1]*1e3)},${Math.round(a[i+2]*1e3)}`;
+  const ids = new Map(), edges = new Map(); let k = 0;
+  const vid = i => { const s = key(i); let v = ids.get(s); if (v === undefined){ v = k++; ids.set(s, v); } return v; };
+  for (let i = 0; i < a.length; i += 9){ const v = [vid(i), vid(i+3), vid(i+6)];
+    if (v[0]===v[1] || v[1]===v[2] || v[0]===v[2]) continue;
+    for (let j = 0; j < 3; j++){ const p = v[j], q = v[(j+1)%3], e = p < q ? p+'_'+q : q+'_'+p; edges.set(e, (edges.get(e)||0)+1); } }
+  let bad = 0; for (const c of edges.values()) if (c !== 2) bad++; return bad;
+}
+function areaOf(ids){ let s = 0; const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  for (const id of ids){ const n = find(id); if (n.hole || n.hidden) continue; const a = baked(n).attributes.position.array;
+    for (let i = 0; i < a.length; i += 9){ A.fromArray(a,i); B.fromArray(a,i+3); C.fromArray(a,i+6); s += B.sub(A).cross(C.sub(A)).length()/2; } }
+  return s; }
+function floating(){
+  const solids = doc.objs.filter(o => !o.hole && !o.hidden), out = [];
+  for (const o of solids){ const b = worldBox([o.id]); if (b.isEmpty() || b.min.z < .05) continue;
+    const touch = solids.some(p => p !== o && (() => { const q = worldBox([p.id]); return q.max.z >= b.min.z - .05 && q.min.z < b.min.z && q.max.x > b.min.x && q.min.x < b.max.x && q.max.y > b.min.y && q.min.y < b.max.y; })());
+    if (!touch) out.push([o, b.min.z]); }
+  return out;
+}
+function estimate(ids){
+  const {v} = volumeOf(ids), A = areaOf(ids), inf = (doc.infill ?? 15)/100;
+  const shell = Math.min(v, A*0.8), mm3 = shell + inf*Math.max(0, v - shell), g = mm3/1000*1.24;
+  return {v, A, g, m: mm3/(Math.PI*0.875*0.875)/1000};
+}
+function outOfBed(){ const all = worldBox(doc.objs.filter(o=>!o.hole && !o.hidden).map(o=>o.id));
+  return !all.isEmpty() && (all.min.x < -bed[0]/2-.01 || all.max.x > bed[0]/2+.01 || all.min.y < -bed[1]/2-.01 || all.max.y > bed[1]/2+.01 || all.max.z > bed[2]+.01); }
+function openCheck(){
+  const solids = doc.objs.filter(o => !o.hole && !o.hidden), ids = solids.map(o => o.id), rows = [];
+  const ok = (good, t, d='') => rows.push(`<li class="${good?'ok':'ko'}"><b>${good?'✓':'!'}</b><span>${t}${d?`<small>${d}</small>`:''}</span></li>`);
+  if (!solids.length) ok(false, 'Rien à imprimer', 'Ajoute une forme ou importe un fichier.');
+  ok(!outOfBed(), outOfBed() ? 'Dépasse du volume d\'impression' : 'Tient dans le volume d\'impression', `Plateau ${bed.join(' × ')} mm. « Ranger le plateau » (A) peut aider.`);
+  const under = solids.filter(o => worldBox([o.id]).min.z < -.01);
+  ok(!under.length, under.length ? `${under.length} objet${under.length>1?'s':''} sous le plateau` : 'Rien sous le plateau', under.map(o=>esc(o.name)).join(', ') + (under.length ? ' : sélectionne puis P pour poser.' : ''));
+  const fl = floating();
+  ok(!fl.length, fl.length ? `${fl.length} objet${fl.length>1?'s':''} en l'air` : 'Tout repose sur le plateau ou sur un autre objet', fl.map(([o,z]) => `${esc(o.name)} flotte à ${fmt(z)} mm`).join(', ') + (fl.length ? ' : D pour faire tomber.' : ''));
+  const holes = doc.objs.filter(o => o.hole && !o.hidden);
+  ok(!holes.length, holes.length ? `${holes.length} trou${holes.length>1?'s':''} pas encore groupé${holes.length>1?'s':''}` : 'Pas de trou oublié', holes.length ? 'Un trou ne perce que s\'il est groupé avec le solide (Ctrl+G). Sinon il est ignoré à l\'export.' : '');
+  const oh = overhangTris(ids);
+  ok(oh.area < 1, oh.area < 1 ? `Pas de surplomb au-delà de ${overhang.ang}°` : `Surplombs : ${fmt(oh.area/100)} cm² au-delà de ${overhang.ang}°`, oh.area < 1 ? '' : 'Active des supports dans la trancheuse, ou utilise « Poser sur une face » (L) pour réduire les surplombs.');
+  const open = solids.filter(o => o.src === 'import').map(o => [o, openEdges(o)]).filter(([,c]) => c > 0);
+  if (solids.some(o => o.src === 'import')) ok(!open.length, open.length ? 'Fichier importé pas complètement fermé' : 'Fichiers importés fermés (étanches)', open.map(([o,c]) => `${esc(o.name)} : ${c} arête${c>1?'s':''} ouverte${c>1?'s':''}`).join(', ') + (open.length ? '. La trancheuse sait souvent réparer ; sinon regroupe ou réimporte.' : ''));
+  const est = estimate(ids);
+  $('#chkbody').innerHTML = `<ul class="chk">${rows.join('')}</ul>
+    <h3>Estimation de matière (PLA)</h3>
+    <div class="row"><label for="infill">Remplissage</label><select id="infill">${[0,10,15,20,30,50,100].map(v=>`<option value="${v}" ${v===(doc.infill??15)?'selected':''}>${v} %</option>`).join('')}</select></div>
+    <p class="note">Volume ${fmt(est.v/1000)} cm³, surface ${fmt(est.A/100)} cm². Avec des parois de 0,8 mm : <b>≈ ${fmt(est.g)} g</b>, environ <b>${fmt(est.m)} m</b> de filament 1,75 mm. Le temps d'impression se lit dans Bambu Studio après tranchage.</p>
+    <div class="acts"><button class="b" data-ck="over">${overhang.on?'Masquer':'Montrer'} les surplombs</button><button class="b" data-ck="arrange">Ranger le plateau</button><button class="b" data-ck="floor">Tout poser sur le plateau</button></div>`;
+  $('#chk').hidden = false;
+}
+
+/* ---------- Couper à une hauteur ---------- */
+let cutZ = null;
+function meshNodeFrom(g, name, c){
+  g.computeBoundingBox(); const ctr = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-ctr.x, -ctr.y, -ctr.z);
+  const k = 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); meshStore.set(k, new Float32Array(g.attributes.position.array));
+  return {id:uid(), name, type:'mesh', geo:k, p:[r2(ctr.x), r2(ctr.y), r2(ctr.z)], r:[0,0,0], s:[1,1,1], c, hole:false};
+}
+function cutSel(flipTop){
+  const n = find(sel[0]); if (!n || n.hole) return;
+  const b = worldBox([n.id]), z = cutZ ?? (b.min.z + b.max.z)/2;
+  if (!(z > b.min.z + .01 && z < b.max.z - .01)) return toast(`Choisis une hauteur entre ${fmt(b.min.z)} et ${fmt(b.max.z)} mm`);
+  const src = baked(n), big = 1e4;
+  const half = top => { const bx = clean(new THREE.BoxGeometry(big, big, big)); bx.translate(0, 0, top ? z + big/2 : z - big/2); const r = new Brush(bx); r.updateMatrixWorld(); return r; };
+  let lo, hi;
+  try { const s = new Brush(src); s.updateMatrixWorld(); lo = clean(csg.evaluate(s, half(false), INTERSECTION).geometry); hi = clean(csg.evaluate(s, half(true), INTERSECTION).geometry); }
+  catch(e){ console.error(e); return toast('Coupe impossible sur cette forme'); }
+  if (!lo.attributes.position.count || !hi.attributes.position.count) return toast('La coupe ne touche pas la pièce');
+  const a = meshNodeFrom(lo, n.name+' bas', n.c), t = meshNodeFrom(hi, n.name+' haut', n.c);
+  if (flipTop){ t.r = [180, 0, 0]; t.p[0] = r2(t.p[0] + (b.max.x - b.min.x) + 8); }
+  else t.p[2] = r2(t.p[2] + 4);
+  doc.objs = doc.objs.filter(o => o !== n); doc.objs.push(a, t); sel = [a.id, t.id]; cutZ = null;
+  sync(); if (flipTop){ const tb = worldBox([t.id]); t.p[2] = r2(t.p[2] - tb.min.z); }
+  commit(); toast('Pièce coupée en deux' + (flipTop ? ' : le haut est retourné et posé à côté' : ''));
+}
+
 /* ---------- Mesure ---------- */
 const meas = {on:false, pts:[], obj:new THREE.Group()}; scene.add(meas.obj);
-function setMeasure(on){ meas.on = on; meas.pts = []; meas.obj.clear(); $('#mlabel').hidden = true; $('#mhelp').hidden = !on; $('#bMeasure').classList.toggle('on', on); if (on) tc.detach(); else placePivot(); need = true; }
+function setMeasure(on){ if (on && flat.on) setFlat(false); $("#mhelp").textContent = "Clique deux points pour mesurer. Échap pour quitter."; meas.on = on; meas.pts = []; meas.obj.clear(); $('#mlabel').hidden = true; $('#mhelp').hidden = !on; $('#bMeasure').classList.toggle('on', on); if (on) tc.detach(); else placePivot(); need = true; }
 function measurePick(e){
   const r = renderer.domElement.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1), camera);
@@ -945,7 +1236,7 @@ function measurePick(e){
   let p;
   if (hit){ p = hit.point.clone();
     // aimante sur le sommet le plus proche s'il est tout près
-    const pos = hit.object.geometry.attributes.position, tol = camera.position.distanceTo(p) * 0.012;
+    const pos = hit.object.geometry.attributes.position, tol = viewSpan() * 0.016;
     for (const i of [hit.face.a, hit.face.b, hit.face.c]){ const v = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(hit.object.matrixWorld); if (v.distanceTo(hit.point) < tol){ p = v; break; } }
   } else { const t = new THREE.Vector3(); if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1), 0), t)) return; p = t; }
   if (meas.pts.length >= 2){ meas.pts = []; meas.obj.clear(); }
@@ -960,7 +1251,7 @@ function measurePick(e){
 function measureLabel(){
   const el = $('#mlabel');
   if (!meas.on || !meas.pts.length){ el.hidden = true; return; }
-  const s = camera.position.distanceTo(orbit.target) * .006; meas.obj.children.forEach(o => o.userData.dot && o.scale.setScalar(s));
+  const s = viewSpan() * .008; meas.obj.children.forEach(o => o.userData.dot && o.scale.setScalar(s));
   if (meas.pts.length < 2){ el.hidden = true; return; }
   const [a, b] = meas.pts, d = b.clone().sub(a), mid = a.clone().add(b).multiplyScalar(.5).project(camera);
   el.innerHTML = `${fmt(d.length())} mm<small>X ${fmt(Math.abs(d.x))} · Y ${fmt(Math.abs(d.y))} · Z ${fmt(Math.abs(d.z))}</small>`;
@@ -976,7 +1267,9 @@ if ('launchQueue' in window) launchQueue.setConsumer(async lp => { if (lp.files 
 if ('serviceWorker' in navigator && location.protocol === 'https:' && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- Boucle de rendu ---------- */
-function resize(){ const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/Math.max(h,1); camera.updateProjectionMatrix(); need = true; }
+function resize(){ const w = view.clientWidth, h = view.clientHeight, a = w/Math.max(h,1); renderer.setSize(w, h, false);
+  persp.aspect = a; persp.updateProjectionMatrix();
+  const H = ortho.userData.h/2; ortho.left = -H*a; ortho.right = H*a; ortho.top = H; ortho.bottom = -H; ortho.updateProjectionMatrix(); need = true; }
 const ro = new ResizeObserver(resize); ro.observe(view);
 orbit.addEventListener('change', () => need = true); tc.addEventListener('change', () => need = true);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', buildBed);

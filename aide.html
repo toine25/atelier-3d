@@ -56,7 +56,7 @@ th{font-weight:600;color:var(--mute)}
 </div></header>
 <main class="wrap">
 <nav>
-  <a href="#installer">Installer</a><a href="#ecran">L'écran</a><a href="#formes">Formes</a><a href="#bouger">Déplacer et coter</a><a href="#trous">Trous et groupes</a><a href="#outils">Texte, esquisse, réseau, mesure</a><a href="#fichiers">Enregistrer et exporter</a><a href="#imprimer">Imprimer sur une Bambu Lab</a><a href="#raccourcis">Raccourcis</a><a href="#problemes">Problèmes</a>
+  <a href="#installer">Installer</a><a href="#ecran">L'écran</a><a href="#formes">Formes</a><a href="#bouger">Déplacer et coter</a><a href="#trous">Trous et groupes</a><a href="#outils">Texte, esquisse, réseau, mesure</a><a href="#verifier">Préparer l'impression</a><a href="#fichiers">Enregistrer et exporter</a><a href="#imprimer">Imprimer sur une Bambu Lab</a><a href="#raccourcis">Raccourcis</a><a href="#problemes">Problèmes</a>
 </nav>
 
 <div class="flow" aria-label="Le chemin d'une pièce">
@@ -161,6 +161,20 @@ th{font-weight:600;color:var(--mute)}
 <h3>Mesure</h3>
 <p>Clique <span class="btn">Mesurer</span> (touche <kbd>M</kbd>), puis deux points. La distance s'affiche, avec l'écart en X, Y et Z. Les points s'accrochent aux coins quand on clique près d'eux. <kbd>Échap</kbd> pour quitter.</p>
 
+<h2 id="verifier">Préparer l'impression</h2>
+<p>Ces outils reprennent ce que font les trancheuses et les grands modeleurs, pour arriver dans Bambu Studio avec une pièce prête.</p>
+<ul>
+<li><b>Poser sur une face</b> (<kbd>L</kbd>) : clique la face qui doit toucher le plateau, la pièce tourne et se pose dessus. Choisis la plus grande face plate : moins de supports, meilleure accroche.</li>
+<li><b>Faire tomber</b> (<kbd>D</kbd>) : la sélection descend jusqu'à toucher l'objet du dessous, ou le plateau.</li>
+<li><b>Ranger le plateau</b> (<kbd>A</kbd>) : répartit toutes les pièces sur le plateau, sans chevauchement, avec 5 mm d'écart.</li>
+<li><b>Surplombs</b> (bouton en bas à gauche) : les faces qui pendent à plus de 45° s'affichent en rose vif. Ce sont elles qui demandent des supports.</li>
+<li><b>Couper à une hauteur</b> (panneau de l'objet) : sépare la pièce en deux à la hauteur choisie. « Couper et retourner le haut » pose la partie haute à l'envers, prête à imprimer sans support.</li>
+<li><b>Vérifier</b> (<kbd>V</kbd>) : un bilan avant d'exporter. Il dit si tout tient sur le plateau, si une pièce flotte ou passe sous le plateau, si un trou a été oublié (pas groupé), où sont les surplombs, si un fichier importé est ouvert, et estime le poids et la longueur de filament selon le remplissage choisi.</li>
+</ul>
+<p><b>Cotes au calcul :</b> dans tous les champs, tu peux taper un calcul comme <code>40/2+3</code> ou <code>3*12,5</code>. Les flèches <kbd>↑</kbd> <kbd>↓</kbd> ajustent la valeur (<kbd>Shift</kbd> ×10). Pendant un glisser, une étiquette montre le déplacement, l'angle ou la taille en direct. Le pas d'angle se choisit à côté de la grille.</p>
+<p><b>Vues :</b> <kbd>1</kbd> face, <kbd>2</kbd> arrière, <kbd>3</kbd> droite, <kbd>4</kbd> gauche, <kbd>5</kbd> dessus, <kbd>6</kbd> dessous, <kbd>0</kbd> vue 3D. <kbd>O</kbd> ou le bouton « Ortho » enlève la perspective, pratique pour vérifier des alignements. <kbd>I</kbd> isole la sélection (le reste est masqué) ; appuie encore pour tout réafficher.</p>
+<p>Le 3MF exporté garde le nom et la couleur de chaque pièce.</p>
+
 <h2 id="fichiers">Enregistrer, ouvrir, exporter</h2>
 <div class="scroll"><table>
   <tr><th>Bouton</th><th>Ce qu'il fait</th></tr>
@@ -204,6 +218,9 @@ th{font-weight:600;color:var(--mute)}
   <tr><td>Solide ↔ trou</td><td><kbd>H</kbd></td></tr>
   <tr><td>Poser sur le plateau</td><td><kbd>P</kbd></td></tr>
   <tr><td>Mesurer</td><td><kbd>M</kbd></td></tr>
+  <tr><td>Poser sur une face / Faire tomber</td><td><kbd>L</kbd> / <kbd>D</kbd></td></tr>
+  <tr><td>Ranger le plateau / Vérifier</td><td><kbd>A</kbd> / <kbd>V</kbd></td></tr>
+  <tr><td>Vues / sans perspective / isoler</td><td><kbd>0</kbd> à <kbd>6</kbd> / <kbd>O</kbd> / <kbd>I</kbd></td></tr>
   <tr><td>Cadrer la sélection</td><td><kbd>F</kbd></td></tr>
   <tr><td>Pousser d'un pas</td><td>flèches, <kbd>PgUp</kbd>/<kbd>PgDn</kbd>, avec <kbd>Shift</kbd> ×10</td></tr>
   <tr><td>Tout sélectionner / plusieurs objets</td><td><kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Shift</kbd>+clic</td></tr>
