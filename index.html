@@ -686,8 +686,6 @@ function setView(v){
   const d = VIEWS[v]; if (!d) return;
   const dist = camera.position.distanceTo(orbit.target) || 400;
   camera.position.copy(orbit.target).addScaledVector(new THREE.Vector3(...d).normalize(), dist);
-  camera.up.set(0, 0, 1); if (v === 'top' || v === 'bottom') camera.up.set(0, v === 'top' ? 1 : -1, 0);
-  camera.lookAt(orbit.target); camera.up.set(0, 0, 1);
   need = true;
 }
 /* vue sans perspective (orthographique) : même cadrage qu'avant la bascule */
@@ -1269,7 +1267,11 @@ function areaOf(ids){ let s = 0; const A = new THREE.Vector3(), B = new THREE.Ve
 function floating(){
   const solids = doc.objs.filter(o => !o.hole && !o.hidden), out = [];
   for (const o of solids){ const b = worldBox([o.id]); if (b.isEmpty() || b.min.z < .05) continue;
-    const touch = solids.some(p => p !== o && (() => { const q = worldBox([p.id]); return q.max.z >= b.min.z - .05 && q.min.z < b.min.z && q.max.x > b.min.x && q.min.x < b.max.x && q.max.y > b.min.y && q.min.y < b.max.y; })());
+    const near = solids.filter(p => p !== o && (() => { const q = worldBox([p.id]); return q.max.z >= b.min.z - .05 && q.min.z < b.min.z && q.max.x > b.min.x && q.min.x < b.max.x && q.max.y > b.min.y && q.min.y < b.max.y; })());
+    // contact réel : un point du dessous de la pièce doit toucher la surface d'un objet en dessous (pas seulement sa boîte)
+    let touch = false;
+    if (near.length){ world.updateMatrixWorld(true); const rc = new THREE.Raycaster(), down = new THREE.Vector3(0,0,-1), ms = near.map(p => meshes.get(p.id)), lim = (b.max.z-b.min.z)*.05 + .3;
+      for (const v of sampleVerts(baked(o), 1500)){ if (v.z > b.min.z + lim) continue; rc.set(v.clone().setZ(v.z + .05), down); rc.far = .3; if (rc.intersectObjects(ms, false).length){ touch = true; break; } } }
     if (!touch) out.push([o, b.min.z]); }
   return out;
 }
