@@ -10,6 +10,7 @@ Modeleur 3D compact pour l'impression 3D, qui tourne dans le navigateur et s'ins
 - Trous, grouper, soustraire, intersection, dégrouper ; aligner, miroir, réseaux en ligne ou en cercle
 - Mesure entre deux points, volume et poids estimé en PLA, plateaux Bambu Lab
 - Préparation à l'impression : poser sur une face, faire tomber, ranger le plateau, surplombs en couleur, couper à une hauteur, bilan « Vérifier » (plateau, objets en l'air, trous oubliés, poids et longueur de filament)
+- Gestes de modeleur pro : navigation bouton du milieu / pavé tactile, G R S au clavier avec axe et valeur, Shift+A, curseur 3D, clic droit, mode Édition (sommets, arêtes, faces, extruder, incruster, fusionner), modificateurs (miroir, réseau, décimer)
 - Cotes au calcul (`40/2+3`), vue orthographique, vues 0 à 6, pas d'angle réglable
 - Import STL / OBJ, export STL / 3MF / OBJ, projet `.json`, annuler / rétablir, fonctionne hors ligne une fois installée
 

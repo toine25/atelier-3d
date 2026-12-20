@@ -61,3 +61,54 @@ Familles observées : modeleurs « blocs » pour débutants, modeleurs CAO param
 
 ## Hors périmètre (pour l'instant)
 Coque creuse automatique, supports générés, tranchage G-code, contraintes d'esquisse paramétriques, historique paramétrique complet.
+
+---
+
+## 7. Façon de travailler d'un modeleur polygonal libre de référence (v4)
+
+Observé à partir du comportement visible et de la documentation publique d'un modeleur 3D libre très répandu. Rien n'est copié : ni code, ni icônes, ni logo, ni nom, ni thème. On reproduit les **gestes** (conventions d'ergonomie), avec nos propres mots en français.
+
+### 7.1 Navigation
+| Comportement observé | Exigence |
+|---|---|
+| Bouton du milieu glissé : tourner autour du point visé. Shift + milieu : décaler. Ctrl + milieu ou molette : zoom. | Mode de navigation « Modeleur » (par défaut) : idem. Le clic gauche sert à sélectionner. |
+| Pavé tactile : deux doigts pour tourner, Shift + deux doigts pour décaler, pincer ou Ctrl + deux doigts pour zoomer. | Idem ; molette d'une vraie souris = zoom (détection automatique, réglable). |
+| Pavé numérique émulé par la rangée de chiffres : 1 face, 3 droite, 7 dessus, Ctrl inverse le côté, 5 perspective / orthographique, 9 vue opposée, 0 vue 3D. Origine / Début : tout cadrer ; point du pavé : cadrer la sélection. | Idem (en mode Objet). |
+| Touche accent grave : menu circulaire des vues. | Menu circulaire de vues sur `²` / `` ` ``. |
+| Préférence pour garder l'ancienne navigation (clic gauche = tourner). | Réglage dans « Préférences ». |
+
+### 7.2 Transformations au clavier (modales)
+| Comportement observé | Exigence |
+|---|---|
+| G déplace, R tourne, S met à l'échelle en suivant la souris, sans manipulateur. | Idem, en mode Objet comme en mode Édition. |
+| X, Y, Z limitent à un axe ; Shift + axe exclut cet axe ; appuyer deux fois passe en axe local. | X/Y/Z et Shift+X/Y/Z (axe local au 2ᵉ appui : hors périmètre). |
+| On peut taper une valeur (avec signe moins, décimales) ; Entrée ou clic gauche valide ; Échap ou clic droit annule. Ctrl aimante à la grille. | Idem, la valeur tapée s'affiche dans la barre d'aide. |
+| La barre du bas rappelle les touches pendant l'action. | Bandeau d'aide en haut de la vue pendant l'action. |
+
+### 7.3 Objets et scène
+| Comportement observé | Exigence |
+|---|---|
+| Curseur 3D : Shift + clic droit le place sur la surface visée ; les nouveaux objets apparaissent au curseur. Shift+C : curseur à l'origine et tout cadrer. | Idem (les objets se posent sur le curseur). |
+| Shift+A : menu « Ajouter » sous la souris. | Idem, avec nos formes. |
+| Clic droit : menu contextuel de l'objet. | Idem (dupliquer, supprimer, trou, grouper, appliquer, etc.). |
+| A tout sélectionner, Alt+A tout désélectionner, glisser au clic gauche dans le vide = sélection rectangle. | Idem. |
+| H masquer, Alt+H tout réafficher, Shift+H masquer le reste. X ou Suppr : supprimer (X demande confirmation). Shift+D : dupliquer puis déplacer. Ctrl+J : joindre. Ctrl+A : appliquer (figer). Tab : mode Édition. N : panneau latéral, T : barre d'outils. | Idem. Le passage solide ↔ trou passe sur Ctrl+H. |
+
+### 7.4 Mode Édition
+| Comportement observé | Exigence |
+|---|---|
+| Tab bascule Objet ↔ Édition. 1, 2, 3 : sélection par sommets, arêtes ou faces. | Idem. Une forme paramétrique est convertie en maillage à l'entrée (prévenir). |
+| Les faces planes sont des polygones (un côté de cube = une face). | Les triangles coplanaires voisins forment une face sélectionnable. |
+| E extrude la sélection de faces le long de la normale puis laisse déplacer. | Idem (faces). |
+| I incruste les faces (bordure régulière), réglée à la souris ou par valeur. | Idem. |
+| M fusionne les sommets sélectionnés (au centre). | Idem. |
+| X / Suppr supprime les éléments sélectionnés. | Idem (faces ; prévenir que la pièce n'est plus fermée). |
+| L sélectionne la partie connectée sous la souris ; Ctrl+I inverse la sélection. | Idem. |
+
+### 7.5 Modificateurs (non destructifs)
+| Comportement observé | Exigence |
+|---|---|
+| Une pile de modificateurs s'applique au maillage sans le changer ; on peut les régler, masquer, supprimer, appliquer. | Pile dans le panneau de l'objet : **Miroir** (axes X/Y/Z), **Réseau** (nombre, décalage), **Décimer** (proportion de triangles gardés). Appliquer = figer. |
+
+### Hors périmètre v4
+Coupe en boucle, biseau d'arêtes, sculpture, nœuds, animation, rendu photo.

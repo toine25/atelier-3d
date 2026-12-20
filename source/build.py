@@ -12,7 +12,7 @@ P=os.path.abspath(os.environ.get('OUT',f'{S}/pwa')); shutil.rmtree(P+'/lib',igno
 nm=f'{S}/node_modules' if os.path.isdir(f'{S}/node_modules') else f'{S}/vend/node_modules'
 libs={'three.module.js':'three/build/three.module.js','three-mesh-bvh.js':'three-mesh-bvh/build/index.module.js','three-bvh-csg.js':'three-bvh-csg/build/index.module.js'}
 for k,v in libs.items(): shutil.copy(f'{nm}/{v}',f'{P}/lib/{k}')
-addons=['controls/OrbitControls.js','controls/TransformControls.js','loaders/STLLoader.js','loaders/OBJLoader.js','utils/BufferGeometryUtils.js','geometries/ConvexGeometry.js','math/ConvexHull.js','geometries/TextGeometry.js','loaders/FontLoader.js','environments/RoomEnvironment.js']
+addons=['controls/OrbitControls.js','controls/TransformControls.js','loaders/STLLoader.js','loaders/OBJLoader.js','utils/BufferGeometryUtils.js','geometries/ConvexGeometry.js','math/ConvexHull.js','geometries/TextGeometry.js','loaders/FontLoader.js','environments/RoomEnvironment.js','modifiers/SimplifyModifier.js']
 for a in addons:
     os.makedirs(os.path.dirname(f'{P}/lib/addons/{a}'),exist_ok=True); shutil.copy(f'{nm}/three/examples/jsm/{a}',f'{P}/lib/addons/{a}')
 pw=page.replace('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','./lib/three.module.js').replace('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/','./lib/addons/').replace('https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js','./lib/three-mesh-bvh.js').replace('https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.16/build/index.module.js','./lib/three-bvh-csg.js')
