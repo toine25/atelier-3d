@@ -1410,10 +1410,14 @@ function zoomBy(f){
   else { const off = camera.position.clone().sub(orbit.target).multiplyScalar(f); if (off.length() > 2 && off.length() < 4000) camera.position.copy(orbit.target).add(off); }
   need = true;
 }
+let wheelPad = -1e9;
 view.addEventListener('wheel', e => {
   if (e.target !== renderer.domElement) return;
   e.preventDefault(); e.stopPropagation();
-  const mouse = PREF.wheel === 'zoom' || (PREF.wheel === 'auto' && (e.deltaMode !== 0 || (e.deltaX === 0 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 50)));
+  // pavé tactile : petits pas, souvent décimaux ou avec un mouvement horizontal ; on s'en souvient le temps du geste
+  const now = performance.now();
+  if (e.deltaMode === 0 && (e.deltaX !== 0 || !Number.isInteger(e.deltaY) || Math.abs(e.deltaY) < 30)) wheelPad = now;
+  const mouse = PREF.wheel === 'zoom' || (PREF.wheel === 'auto' && (e.deltaMode !== 0 || (now - wheelPad > 400 && e.deltaX === 0 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 30)));
   if (e.ctrlKey) zoomBy(Math.exp(e.deltaY*.01));            // pincer ou Ctrl + deux doigts
   else if (mouse) zoomBy(e.deltaY > 0 ? 1.12 : 1/1.12);     // molette de souris
   else if (e.shiftKey) panBy(-e.deltaX, -e.deltaY);         // Shift + deux doigts
