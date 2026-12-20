@@ -1,154 +1,208 @@
 <title>Atelier 3D</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work tool, an atelier bench for 3D printing
-   IDEA the print bed itself: a lit build plate seen from above, tools around it
-   PICTURE the live 3D viewport filling the screen
-   COLOUR white panels, graphite ink, ultramarine accent, filament colours for parts
-   TYPE Inter for everything, compact
-   LAYOUT bar on top, shapes rail left, viewport centre, properties right; phone: viewport then panel stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181c);--panel:light-dark(#ffffff,#1d2026);--sub:light-dark(#f2f3f5,#262a31);--line:light-dark(#dfe2e7,#343943);--ink:light-dark(#16181c,#eceef2);--mute:light-dark(#5d6470,#9aa1ad);--acc:#2f45ff;--accs:light-dark(#e8ebff,#262c5c);--hole:#d22f4e;--warn:#c2410c}
+/* VOICE  un établi d'atelier pour l'impression 3D : précis, calme, chaleureux
+   IDEA   le plateau d'impression éclairé au centre, les outils rangés autour
+   COLOUR panneaux clairs et graphite, plateau sombre façon PEI, accent outremer, trous carmin
+   TYPE   Bricolage Grotesque (marque, titres de panneau), Onest (interface)
+   LAYOUT barre en haut, formes à gauche, vue 3D au centre, réglages à droite ; téléphone : empilé */
+/*FONTS_CSS*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f5f8,#0f1116);--panel:light-dark(#ffffff,#181b22);--sub:light-dark(#f1f2f6,#222630);--line:light-dark(#e3e5ec,#2b303b);--line2:light-dark(#d3d7e0,#39404d);
+  --ink:light-dark(#1b1f27,#eceef3);--mute:light-dark(#646b78,#9198a6);--acc:#3a4bff;--acc2:light-dark(#2a39d9,#7d89ff);--accs:light-dark(#eceeff,#252b55);
+  --hole:#e0345a;--warn:#d97706;--ok:#1f9d55;
+  --shadow:0 1px 2px rgba(20,24,40,.06),0 6px 20px -6px rgba(20,24,40,.14);
+  --ui:'Onest',system-ui,sans-serif;--disp:'Bricolage Grotesque','Onest',system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:13px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:13px/1.4 var(--ui);overflow:hidden;-webkit-font-smoothing:antialiased}
 button,select,input{font:inherit;color:inherit}
-#app{display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:64px 1fr 290px;grid-template-areas:"top top top" "rail view side" "stat stat side";height:100%;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-#top{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
-#top h1{font-size:16px;font-weight:700;margin:0 10px 0 2px;letter-spacing:-.01em;white-space:nowrap}
-.sep{width:1px;height:24px;background:var(--line);margin:0 4px}
-.b{border:1px solid transparent;background:none;border-radius:7px;padding:6px 9px;cursor:pointer;white-space:nowrap;min-height:32px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#app{display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:76px 1fr 300px;grid-template-areas:"top top top" "rail view side" "rail stat side";height:100%;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#top{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--panel);position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:9px;margin:0 12px 0 2px}
+.brand svg{width:28px;height:28px}
+#top h1{font:700 18px/1 var(--disp);margin:0;letter-spacing:-.02em;white-space:nowrap;font-variation-settings:"wdth" 90}
+.sep{width:1px;height:22px;background:var(--line);margin:0 6px}
+.grow{flex:1}
+.b{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:none;border-radius:8px;padding:6px 9px;cursor:pointer;white-space:nowrap;min-height:32px;transition:background .12s,color .12s}
 .b:hover{background:var(--sub)}
 .b:active{background:var(--accs)}
-.b:focus-visible,.tool:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.b:disabled{opacity:.35;cursor:default;background:none}
-.b.on{background:var(--accs);color:var(--acc);font-weight:600}
-.b.pri{background:var(--acc);color:#fff}
-#rail{grid-area:rail;border-right:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:6px 4px;display:flex;flex-direction:column;gap:2px}
-.tool{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;border-radius:8px;padding:6px 2px;cursor:pointer;font-size:11px;color:var(--mute)}
+.b:focus-visible,.tool:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.b:disabled{opacity:.32;cursor:default;background:none}
+.b.on{background:var(--accs);color:var(--acc2);font-weight:600}
+.b.pri{background:var(--acc);color:#fff;font-weight:600;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 2px 8px -2px rgba(58,75,255,.55)}
+.b.pri:hover{background:#3243f0}
+.b.ic{padding:6px 7px}
+#top .b .lbl{font-weight:500}
+@media(max-width:1560px){#top .b.ic3 .lbl{display:none}#top .b.ic3{padding:6px 7px}}
+@media(max-width:1250px){#top .b.ic2 .lbl{display:none}#top .b.ic2{padding:6px 7px}}
+#rail{grid-area:rail;border-right:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:8px 6px;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin}
+#rail h4{font:600 11px/1 var(--disp);color:var(--mute);margin:10px 4px 4px;text-align:center}
+#rail h4:first-child{margin-top:2px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;border-radius:10px;padding:7px 2px 6px;cursor:pointer;font-size:11px;font-weight:500;color:var(--mute);transition:background .12s,color .12s,transform .12s}
 .tool:hover{background:var(--sub);color:var(--ink)}
-.tool svg{width:30px;height:30px}
+.tool:active{transform:scale(.96)}
+.tool svg{width:34px;height:34px;color:var(--ink)}
+.tool svg .f{fill:var(--accs);stroke:none}
 .tool.hole svg{color:var(--hole)}
-#view{grid-area:view;position:relative;overflow:hidden;background:light-dark(#e9edf3,#101216)}
+.tool.hole svg .f{fill:color-mix(in srgb,var(--hole) 14%,transparent)}
+#view{grid-area:view;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,light-dark(#ffffff,#262b36) 0%,light-dark(#e6eaf1,#14171e) 55%,light-dark(#d5dbe5,#0b0d11) 100%)}
 #view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.float{position:absolute;display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-#gz{top:10px;left:10px}
-#cams{top:10px;right:10px}
-#snapbox{bottom:10px;left:10px;align-items:center;padding:3px 8px;gap:6px}
-#snapbox select{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:3px}
-#drop{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 18%,transparent);border:3px dashed var(--acc);font-size:18px;font-weight:600;color:var(--acc)}
-#stat{grid-area:stat;display:flex;flex-wrap:wrap;gap:4px 18px;padding:6px 12px;border-top:1px solid var(--line);background:var(--panel);color:var(--mute);font-variant-numeric:tabular-nums}
+.float{position:absolute;display:flex;gap:2px;background:color-mix(in srgb,var(--panel) 86%,transparent);backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);border:1px solid color-mix(in srgb,var(--line2) 70%,transparent);border-radius:12px;padding:3px;box-shadow:var(--shadow)}
+#gz{top:12px;left:12px}
+#cams{top:12px;right:12px}
+#snapbox{bottom:12px;left:12px;align-items:center;padding:3px 6px 3px 10px;gap:6px;color:var(--mute)}
+#snapbox select,.skbar select,#chk select{border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:4px 6px;color:var(--ink)}
+#gizmo{position:absolute;right:12px;bottom:12px;width:92px;height:92px;border-radius:50%;background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--line2) 60%,transparent);box-shadow:var(--shadow);cursor:pointer}
+#gizmo text{font:700 10px var(--ui);fill:#fff;pointer-events:none}
+#gizmo circle.n{fill:color-mix(in srgb,currentColor 25%,var(--panel));stroke:currentColor;stroke-width:1.2}
+#drop{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 16%,transparent);border:3px dashed var(--acc);font:600 20px var(--disp);color:var(--acc)}
+#stat{grid-area:stat;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:7px 14px;border-top:1px solid var(--line);background:var(--panel);color:var(--mute);font-variant-numeric:tabular-nums;font-size:12.5px}
+#stat>span:first-child{color:var(--ink);font-weight:600}
 #stat b{color:var(--ink);font-weight:600}
-#stat .w{color:var(--warn);font-weight:600}
-#side{grid-area:side;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:10px 12px 20px}
-#side h2{font-size:12px;font-weight:600;color:var(--mute);margin:14px 0 6px}
-#side h2:first-child{margin-top:2px}
-.row{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:6px;margin:4px 0}
+#stat .w{color:var(--warn);font-weight:600;display:inline-flex;align-items:center;gap:5px}
+#stat .w::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#side{grid-area:side;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:12px 14px 24px;scrollbar-width:thin}
+#side h2{font:600 13px/1.2 var(--disp);color:var(--ink);margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+#side h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.row{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:6px;margin:5px 0}
 .row>label{color:var(--mute)}
 .xyz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .f{position:relative}
-.f>span{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;pointer-events:none}
-.f>input.num{padding-left:18px}
-.fx>span{color:#e0484d}.fy>span{color:#2e9d4f}.fz>span{color:#2f6bff}
-input[type=number],input[type=text],input.num{width:100%;border:1px solid var(--line);border-radius:6px;padding:5px 6px;background:var(--bg);font-variant-numeric:tabular-nums}
-input:focus{outline:2px solid var(--acc);outline-offset:-1px}
-.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.seg button{flex:1;border:0;background:none;padding:5px;cursor:pointer}
-.seg button.on{background:var(--accs);color:var(--acc);font-weight:600}
-.seg button.on.h{background:color-mix(in srgb,var(--hole) 16%,transparent);color:var(--hole)}
-.sw{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.sw button{width:22px;height:22px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.f>span{position:absolute;left:7px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;pointer-events:none}
+.f>input.num{padding-left:19px}
+.fx>span{color:#e5484d}.fy>span{color:#1f9d55}.fz>span{color:#3a6bff}
+input[type=number],input[type=text],input.num{width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 7px;background:var(--bg);font-variant-numeric:tabular-nums;transition:border-color .12s}
+input[type=text]:hover,input.num:hover{border-color:var(--line2)}
+input:focus{outline:2px solid var(--acc);outline-offset:-1px;background:var(--panel)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);padding:2px;gap:2px}
+.seg button{flex:1;border:0;background:none;padding:5px;cursor:pointer;border-radius:6px;color:var(--mute)}
+.seg button.on{background:var(--panel);color:var(--acc2);font-weight:600;box-shadow:0 1px 2px rgba(20,24,40,.12)}
+.seg button.on.h{color:var(--hole)}
+.sw{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sw button{width:22px;height:22px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line2);cursor:pointer;padding:0;transition:transform .1s}
+.sw button:hover{transform:scale(1.12)}
+.sw button.cur{box-shadow:0 0 0 2px var(--acc)}
 .sw input{width:28px;height:26px;border:0;padding:0;background:none}
-.acts{display:flex;flex-wrap:wrap;gap:4px}
-.acts .b{border-color:var(--line);font-size:12px;padding:5px 8px;min-height:30px}
+.acts{display:flex;flex-wrap:wrap;gap:5px}
+.acts .b{border-color:var(--line);font-size:12px;padding:5px 9px;min-height:30px;background:var(--panel)}
+.acts .b:hover{border-color:var(--line2);background:var(--sub)}
+.acts .b.danger{color:var(--hole)}
 #list{display:flex;flex-direction:column;gap:1px}
-.it{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;cursor:pointer}
+.it{display:grid;grid-template-columns:16px 1fr auto;gap:9px;align-items:center;padding:6px 7px;border-radius:8px;cursor:pointer}
 .it:hover{background:var(--sub)}
 .it.sel{background:var(--accs)}
-.it i{width:12px;height:12px;border-radius:3px}
+.it.sel span{color:var(--acc2);font-weight:600}
+.it i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.it button{border:0;background:none;cursor:pointer;color:var(--mute);padding:0 2px}
+.it button{border:0;background:none;cursor:pointer;color:var(--mute);padding:0 2px;opacity:.6}
+.it:hover button{opacity:1}
 .empty{color:var(--mute);padding:6px 0}
-.note{color:var(--mute);font-size:12px;margin:6px 0}
-.menu{position:absolute;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column;min-width:220px}
-.menu .b{text-align:left}
-.menu small{color:var(--mute);display:block}
-#toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-weight:500;z-index:30;max-width:90vw}
-#dlabel{position:absolute;transform:translate(14px,-140%);background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:6px;font-weight:600;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums;z-index:5}
+.note{color:var(--mute);font-size:12px;margin:6px 0;line-height:1.5}
+.intro{background:var(--sub);border-radius:12px;padding:14px}
+.intro b{font:600 15px var(--disp);display:block;margin-bottom:4px;color:var(--ink)}
+.menu{position:absolute;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:0 12px 32px -8px rgba(20,24,40,.3);display:flex;flex-direction:column;min-width:240px}
+.menu .b{text-align:left;flex-direction:column;align-items:flex-start;gap:0;font-weight:600}
+.menu small{color:var(--mute);display:block;font-weight:400}
+#toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-weight:500;z-index:30;max-width:90vw;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translate(-50%,6px)}}
+@media(prefers-reduced-motion:reduce){#toast{animation:none}.tool,.b,.sw button{transition:none}}
+.modal{position:fixed;inset:0;background:rgba(12,14,22,.45);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:40;padding:16px}
+.modal>div{background:var(--panel);border-radius:16px;padding:22px 24px;max-width:600px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 24px 60px -12px rgba(0,0,0,.45)}
+.modal h2{font:700 22px/1.2 var(--disp);margin:0 0 10px;letter-spacing:-.01em}
+.modal h3{font:600 15px var(--disp);margin:16px 0 6px}
+#help table{border-collapse:collapse;width:100%}
+#help td{padding:5px 6px;border-bottom:1px solid var(--line)}
+kbd{border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:600 11.5px var(--ui);background:var(--sub);white-space:nowrap}
+#hint{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;color:var(--mute);pointer-events:none;font:500 15px/1.5 var(--ui)}
+#hint b{display:block;font:700 22px var(--disp);color:var(--ink);margin-bottom:4px}
+#sk{position:fixed;inset:0;background:rgba(12,14,22,.45);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:35;padding:12px}
+.skwin{background:var(--panel);border-radius:16px;width:min(980px,100%);height:min(720px,100%);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;box-shadow:0 24px 60px -12px rgba(0,0,0,.45)}
+.skbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}
+.skbar h3{margin:0 8px 0 4px;font:700 18px var(--disp)}
+.skbar input[type=number]{width:74px}
+#sksvg{width:100%;height:100%;background:var(--bg);touch-action:none;cursor:crosshair;display:block}
+.skfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:9px 14px;border-top:1px solid var(--line)}
+.skfoot .note{margin:0}
+#mlabel,#dlabel{position:absolute;background:var(--ink);color:var(--bg);border-radius:8px;font-weight:600;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums;box-shadow:0 6px 18px -6px rgba(0,0,0,.5)}
+#mlabel{transform:translate(-50%,-130%);padding:5px 10px}
+#mlabel small{display:block;font-weight:400;opacity:.8}
+#mhelp{position:absolute;left:50%;top:62px;transform:translateX(-50%);background:var(--acc);color:#fff;padding:7px 14px;border-radius:10px;pointer-events:none;font-weight:500;box-shadow:0 6px 18px -6px rgba(58,75,255,.6)}
+#dlabel{transform:translate(16px,-150%);padding:4px 9px;z-index:5}
 #dlabel .cx{color:#ff8a8d}#dlabel .cy{color:#6fd68f}#dlabel .cz{color:#8fb0ff}
 .menu .warnx{color:var(--warn);font-weight:600;padding:2px 9px 6px;max-width:240px}
-#chk{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:40;padding:16px}
-#chk>div{background:var(--panel);border-radius:12px;padding:18px 22px;max-width:600px;width:100%;max-height:90vh;overflow:auto}
-#chk h3{font-size:14px;margin:16px 0 6px}
 .chk{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
-.chk li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;padding:7px 9px;border-radius:8px;background:var(--sub)}
-.chk li b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:12px}
-.chk li.ok b{background:#2e9d4f}.chk li.ko b{background:var(--warn)}
-.chk small{display:block;color:var(--mute);font-size:12px}
-#chk select{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:4px}
-#help{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:40;padding:16px}
-#help>div{background:var(--panel);border-radius:12px;padding:18px 22px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
-#help table{border-collapse:collapse;width:100%}
-#help td{padding:4px 6px;border-bottom:1px solid var(--line)}
-kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font:12px Inter,sans-serif;background:var(--sub);white-space:nowrap}
-#hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--mute);pointer-events:none;font-size:14px}
-#sk{position:fixed;inset:0;background:rgba(10,12,20,.45);display:grid;place-items:center;z-index:35;padding:12px}
-.skwin{background:var(--panel);border-radius:14px;width:min(980px,100%);height:min(720px,100%);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
-.skbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
-.skbar h3{margin:0 8px 0 4px;font-size:16px}
-.skbar input[type=number]{width:74px}
-.skbar select{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:4px}
-#sksvg{width:100%;height:100%;background:var(--bg);touch-action:none;cursor:crosshair;display:block}
-.skfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line)}
-.skfoot .note{margin:0}
-#mlabel{position:absolute;transform:translate(-50%,-130%);background:var(--ink);color:var(--bg);padding:4px 8px;border-radius:6px;font-weight:600;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
-#mlabel small{display:block;font-weight:400;opacity:.8}
-#mhelp{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:8px;pointer-events:none}
-@media(max-width:860px){#app{grid-template-columns:56px 1fr;grid-template-rows:auto minmax(320px,58vh) auto 1fr;grid-template-areas:"top top" "rail view" "stat stat" "side side";height:auto;min-height:100%}body{overflow:auto}#side{border-left:0;border-top:1px solid var(--line)}#top h1{width:100%}#cams{top:52px;left:10px;right:auto}#snapbox{flex-wrap:wrap;right:10px}}
+.chk li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:9px 11px;border-radius:10px;background:var(--sub)}
+.chk li b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px}
+.chk li.ok b{background:var(--ok)}.chk li.ko b{background:var(--warn)}
+.chk small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+@media(max-width:860px){#app{grid-template-columns:62px 1fr;grid-template-rows:auto minmax(340px,60vh) auto 1fr;grid-template-areas:"top top" "rail view" "stat stat" "side side";height:auto;min-height:100%}body{overflow:auto}#side{border-left:0;border-top:1px solid var(--line)}#top .b .lbl{display:none}#top .b{padding:6px 7px}.grow{display:none}#cams{top:58px;left:12px;right:auto;flex-wrap:wrap}#snapbox{flex-wrap:wrap;right:100px;bottom:12px}#snapbox label{display:none}#snapbox select{max-width:120px}#gizmo{width:76px;height:76px}#rail h4{font-size:10px}.tool svg{width:28px;height:28px}}
 </style>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H7.5a2 2 0 0 0-1.9 1.4L3 19z"/><path d="M3 19l2.6-7.6A2 2 0 0 1 7.5 10H22l-2.8 8a2 2 0 0 1-1.9 1H3"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></symbol>
+  <symbol id="i-group" viewBox="0 0 24 24"><rect x="3" y="3" width="11" height="11" rx="2"/><rect x="10" y="10" width="11" height="11" rx="2"/></symbol>
+  <symbol id="i-sub" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v5h-2a2 2 0 0 0-2 2v2H5a2 2 0 0 1-2-2z"/><rect x="10" y="10" width="11" height="11" rx="2" stroke-dasharray="2.5 2.5"/></symbol>
+  <symbol id="i-inter" viewBox="0 0 24 24"><rect x="3" y="3" width="11" height="11" rx="2" stroke-dasharray="2.5 2.5"/><rect x="10" y="10" width="11" height="11" rx="2" stroke-dasharray="2.5 2.5"/><rect x="10" y="10" width="4" height="4" fill="currentColor"/></symbol>
+  <symbol id="i-ungroup" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="9" height="9" rx="2"/><rect x="12.5" y="12.5" width="9" height="9" rx="2"/><path d="M15 6h4M17 4v4" /></symbol>
+  <symbol id="i-flat" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M7 16l5-9 5 9z"/><path d="M12 3v2"/></symbol>
+  <symbol id="i-arrange" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
+  <symbol id="i-rot" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><rect x="3" y="11" width="10" height="10" rx="1.5"/><path d="M13 11l8-8M15 3h6v6"/></symbol>
+  <symbol id="i-measure" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+</svg>
 <div id="app">
   <div id="top">
-    <h1>Atelier 3D</h1>
-    <button class="b" id="bNew" title="Nouveau projet">Nouveau</button>
-    <button class="b" id="bOpen" title="Ouvrir un projet, un STL ou un OBJ (Ctrl+O)">Ouvrir / Importer</button>
-    <button class="b" id="bSave" title="Enregistrer le projet (Ctrl+S)">Enregistrer</button>
-    <button class="b pri" id="bExport" title="Exporter pour l'impression">Exporter ▾</button>
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="22" width="28" height="6" rx="2" fill="#2a2f3a"/><path d="M16 4l9 5v9l-9 5-9-5V9z" fill="#3a4bff"/><path d="M16 14l9-5M16 14v9M16 14L7 9" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" fill="none"/></svg><h1>Atelier 3D</h1></div>
+    <button class="b ic2 ic3" id="bNew" title="Nouveau projet"><svg class="i"><use href="#i-new"/></svg><span class="lbl">Nouveau</span></button>
+    <button class="b ic2 ic3" id="bOpen" title="Ouvrir un projet, un STL ou un OBJ (Ctrl+O)"><svg class="i"><use href="#i-open"/></svg><span class="lbl">Ouvrir</span></button>
+    <button class="b ic2 ic3" id="bSave" title="Enregistrer le projet (Ctrl+S)"><svg class="i"><use href="#i-save"/></svg><span class="lbl">Enregistrer</span></button>
     <span class="sep"></span>
-    <button class="b" id="bUndo" title="Annuler (Ctrl+Z)">↶</button>
-    <button class="b" id="bRedo" title="Rétablir (Ctrl+Y)">↷</button>
+    <button class="b ic" id="bUndo" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="i"><use href="#i-undo"/></svg></button>
+    <button class="b ic" id="bRedo" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="i"><use href="#i-redo"/></svg></button>
     <span class="sep"></span>
-    <button class="b" id="bGroup" title="Fusionner les solides et percer avec les trous (Ctrl+G)">Grouper</button>
-    <button class="b" id="bSub" title="Retirer les autres objets du premier sélectionné">Soustraire</button>
-    <button class="b" id="bInter" title="Garder uniquement la partie commune">Intersection</button>
-    <button class="b" id="bUngroup" title="Dégrouper (Ctrl+Shift+G)">Dégrouper</button>
+    <button class="b ic2" id="bGroup" title="Fusionner les solides et percer avec les trous (Ctrl+G)"><svg class="i"><use href="#i-group"/></svg><span class="lbl">Grouper</span></button>
+    <button class="b ic2" id="bSub" title="Retirer les autres objets du premier sélectionné"><svg class="i"><use href="#i-sub"/></svg><span class="lbl">Soustraire</span></button>
+    <button class="b ic2" id="bInter" title="Garder uniquement la partie commune"><svg class="i"><use href="#i-inter"/></svg><span class="lbl">Intersection</span></button>
+    <button class="b ic2" id="bUngroup" title="Dégrouper (Ctrl+Shift+G)"><svg class="i"><use href="#i-ungroup"/></svg><span class="lbl">Dégrouper</span></button>
     <span class="sep"></span>
-    <button class="b" id="bFlat" title="Poser une pièce sur la face cliquée (L)">Poser sur une face</button>
-    <button class="b" id="bArrange" title="Répartir toutes les pièces sur le plateau (A)">Ranger le plateau</button>
-    <button class="b" id="bCheck" title="Bilan avant impression : plateau, surplombs, trous, matière (V)">Vérifier</button>
-    <span class="sep"></span>
-    <button class="b" id="bHelp" title="Aide et raccourcis">Aide</button>
+    <button class="b ic2" id="bFlat" title="Poser une pièce sur la face cliquée (L)"><svg class="i"><use href="#i-flat"/></svg><span class="lbl">Poser sur une face</span></button>
+    <button class="b ic2" id="bArrange" title="Répartir toutes les pièces sur le plateau (A)"><svg class="i"><use href="#i-arrange"/></svg><span class="lbl">Ranger</span></button>
+    <span class="grow"></span>
+    <button class="b ic" id="bHelp" title="Aide et raccourcis (?)" aria-label="Aide"><svg class="i"><use href="#i-help"/></svg></button>
     <button class="b pri" id="bInstall" hidden>Installer l'appli</button>
+    <button class="b" id="bCheck" title="Bilan avant impression : plateau, surplombs, trous, matière (V)"><svg class="i"><use href="#i-check"/></svg><span class="lbl">Vérifier</span></button>
+    <button class="b pri" id="bExport" title="Exporter pour l'impression"><svg class="i"><use href="#i-export"/></svg><span class="lbl">Exporter</span></button>
   </div>
   <div id="rail"></div>
   <div id="view">
-    <div id="hint" hidden>Choisis une forme à gauche<br>ou glisse un fichier STL ici</div>
+    <div id="hint" hidden><b>Le plateau est vide</b>Choisis une forme à gauche<br>ou dépose un fichier STL ici</div>
     <div class="float" id="gz">
-      <button class="b on" data-m="translate" title="Déplacer (G)">Déplacer</button>
-      <button class="b" data-m="rotate" title="Tourner (R)">Tourner</button>
-      <button class="b" data-m="scale" title="Étirer (S)">Étirer</button>
+      <button class="b on" data-m="translate" title="Déplacer (G)"><svg class="i"><use href="#i-move"/></svg>Déplacer</button>
+      <button class="b" data-m="rotate" title="Tourner (R)"><svg class="i"><use href="#i-rot"/></svg>Tourner</button>
+      <button class="b" data-m="scale" title="Étirer (S)"><svg class="i"><use href="#i-scale"/></svg>Étirer</button>
     </div>
     <div class="float" id="cams">
-      <button class="b" data-v="iso" title="Vue 3D">3D</button>
-      <button class="b" data-v="top" title="Vue de dessus">Dessus</button>
-      <button class="b" data-v="front" title="Vue de face">Face</button>
-      <button class="b" data-v="right" title="Vue de droite (3) ; autres vues : 1 face, 2 arrière, 4 gauche, 5 dessus, 6 dessous, 0 vue 3D">Droite</button>
+      <button class="b" data-v="iso" title="Vue 3D (0)">3D</button>
+      <button class="b" data-v="top" title="Vue de dessus (5)">Dessus</button>
+      <button class="b" data-v="front" title="Vue de face (1)">Face</button>
+      <button class="b" data-v="right" title="Vue de droite (3) ; autres vues : 2 arrière, 4 gauche, 6 dessous">Droite</button>
       <button class="b" id="bOrtho" data-v="ortho" title="Vue sans perspective, pour coter (O)">Ortho</button>
-      <button class="b" data-v="fit" title="Cadrer (F)">Cadrer</button>
-      <button class="b" id="bMeasure" title="Mesurer entre deux points (M)">Mesurer</button>
+      <span class="sep" style="height:20px;margin:auto 2px"></span>
+      <button class="b ic" data-v="fit" title="Cadrer (F)" aria-label="Cadrer"><svg class="i"><use href="#i-fit"/></svg></button>
+      <button class="b" id="bMeasure" title="Mesurer entre deux points (M)"><svg class="i"><use href="#i-measure"/></svg>Mesurer</button>
     </div>
     <div class="float" id="snapbox">
       <label for="snap">Grille</label>
@@ -160,6 +214,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
       <button class="b" id="bWire" title="Filaire">Filaire</button>
       <button class="b" id="bOver" title="Colorer en rose vif les surplombs qui demanderont des supports">Surplombs</button>
     </div>
+    <svg id="gizmo" viewBox="-46 -46 92 92" aria-label="Orientation de la vue : clique un axe pour t'y placer"></svg>
     <div id="mlabel" hidden></div>
     <div id="dlabel" hidden></div>
     <div id="mhelp" hidden>Clique deux points pour mesurer. Échap pour quitter.</div>
@@ -187,15 +242,15 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
     <div style="display:flex;gap:6px"><button class="b" id="skcancel">Annuler</button><button class="b pri" id="skok">Créer la forme</button></div>
   </div>
 </div></div>
-<div id="chk" hidden><div>
-  <h2 style="margin:0 0 8px;font-size:20px">Vérifier avant d'imprimer</h2>
+<div id="chk" class="modal" hidden><div>
+  <h2>Vérifier avant d'imprimer</h2>
   <div id="chkbody"></div>
   <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:12px"><button class="b" id="bChkClose">Fermer</button><button class="b pri" id="bChkExport">Exporter en 3MF</button></div>
 </div></div>
-<div id="help" hidden><div>
-  <h2 style="margin:0 0 6px;font-size:20px">Aide</h2>
+<div id="help" class="modal" hidden><div>
+  <h2>Aide</h2>
   <p class="note" style="font-size:14px">La notice complète (installation, toutes les fonctions, impression sur une Bambu Lab) : <a href="https://toine25.github.io/atelier-3d/aide.html" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">ouvrir la notice</a>.</p>
-  <h3 style="margin:10px 0 4px;font-size:15px">Raccourcis</h3>
+  <h3>Raccourcis</h3>
   <table>
     <tr><td>Tourner la vue</td><td>clic gauche glissé (ou un doigt)</td></tr>
     <tr><td>Décaler la vue</td><td>clic droit glissé, <kbd>Shift</kbd>+glisser, ou deux doigts</td></tr>
@@ -244,6 +299,7 @@ import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {ConvexGeometry} from 'three/addons/geometries/ConvexGeometry.js';
 import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
 import {FontLoader} from 'three/addons/loaders/FontLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {Brush, Evaluator, ADDITION, SUBTRACTION, INTERSECTION} from 'three-bvh-csg';
 
 const $ = s => document.querySelector(s);
@@ -326,20 +382,20 @@ function sketchGeo(p){
   return p.mode === 'rev' ? g.translate(0,0,-c.z) : g.translate(-c.x,-c.y,-c.z);
 }
 const ICON = {
-  box:'<path d="M6 10l9-5 9 5v11l-9 5-9-5z M6 10l9 5 9-5 M15 15v11" />',
-  cyl:'<ellipse cx="15" cy="8" rx="8" ry="3"/><path d="M7 8v14c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/>',
-  sphere:'<circle cx="15" cy="15" r="10"/><ellipse cx="15" cy="15" rx="10" ry="3.5"/>',
-  cone:'<path d="M15 4L7 23c0 1.7 3.6 3 8 3s8-1.3 8-3z"/><path d="M7 23c0-1.7 3.6-3 8-3s8 1.3 8 3"/>',
-  pyr:'<path d="M15 4L5 21l9 5 11-6z M15 4l-1 22"/>',
-  tube:'<ellipse cx="15" cy="8" rx="8" ry="3"/><ellipse cx="15" cy="8" rx="4.5" ry="1.6"/><path d="M7 8v14c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/>',
-  torus:'<ellipse cx="15" cy="15" rx="11" ry="7"/><ellipse cx="15" cy="14" rx="5" ry="2.2"/>',
-  wedge:'<path d="M5 22l7 4h13l-7-4z M5 22V8l7 4v14 M5 8l13 14 M12 12l13 14"/>',
-  prism:'<path d="M9 6h12l4 4-4 4H9l-4-4z M5 10v12l4 4h12l4-4V10 M9 14v12 M21 14v12"/>',
-  hemi:'<path d="M5 21a10 10 0 0 1 20 0"/><ellipse cx="15" cy="21" rx="10" ry="3.5"/>',
-  text:'<path d="M7 7h16M15 7v17M11 24h8"/>',
-  sketch:'<path d="M5 24l3-9 7-3 9 4-4 8z"/><circle cx="5" cy="24" r="1.5"/><circle cx="8" cy="15" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="24" cy="16" r="1.5"/><circle cx="20" cy="24" r="1.5"/>',
+  box:'<path class="f" d="M6 10l9-5 9 5v11l-9 5-9-5z"/><path d="M6 10l9-5 9 5v11l-9 5-9-5z M6 10l9 5 9-5 M15 15v11"/>',
+  cyl:'<path class="f" d="M7 8v14c0 1.7 3.6 3 8 3s8-1.3 8-3V8c0-1.7-3.6-3-8-3S7 6.3 7 8z"/><ellipse cx="15" cy="8" rx="8" ry="3"/><path d="M7 8v14c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/>',
+  sphere:'<circle class="f" cx="15" cy="15" r="10"/><circle cx="15" cy="15" r="10"/><path d="M5 15c0 1.9 4.5 3.5 10 3.5s10-1.6 10-3.5"/><path d="M11 9a7 7 0 0 1 5-2" opacity=".6"/>',
+  cone:'<path class="f" d="M15 4L7 23c0 1.7 3.6 3 8 3s8-1.3 8-3z"/><path d="M15 4L7 23c0 1.7 3.6 3 8 3s8-1.3 8-3z"/><path d="M7 23c0-1.7 3.6-3 8-3s8 1.3 8 3"/>',
+  pyr:'<path class="f" d="M15 4L5 21l9 5 11-6z"/><path d="M15 4L5 21l9 5 11-6z M15 4l-1 22"/>',
+  tube:'<path class="f" d="M7 8v14c0 1.7 3.6 3 8 3s8-1.3 8-3V8c0-1.7-3.6-3-8-3S7 6.3 7 8z"/><ellipse cx="15" cy="8" rx="8" ry="3"/><ellipse cx="15" cy="8" rx="4.5" ry="1.6"/><path d="M7 8v14c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/>',
+  torus:'<path class="f" fill-rule="evenodd" d="M4 15c0-3.9 4.9-7 11-7s11 3.1 11 7-4.9 7-11 7S4 18.9 4 15zm6-1c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2-2.2-2.2-5-2.2-5 1-5 2.2z"/><ellipse cx="15" cy="15" rx="11" ry="7"/><ellipse cx="15" cy="14" rx="5" ry="2.2"/>',
+  wedge:'<path class="f" d="M5 22V8l20 18H12z"/><path d="M5 22l7 4h13l-7-4z M5 22V8l7 4v14 M5 8l13 14 M12 12l13 14"/>',
+  prism:'<path class="f" d="M9 6h12l4 4v12l-4 4H9l-4-4V10z"/><path d="M9 6h12l4 4-4 4H9l-4-4z M5 10v12l4 4h12l4-4V10 M9 14v12 M21 14v12"/>',
+  hemi:'<path class="f" d="M5 21a10 10 0 0 1 20 0c0 1.9-4.5 3.5-10 3.5S5 22.9 5 21z"/><path d="M5 21a10 10 0 0 1 20 0"/><ellipse cx="15" cy="21" rx="10" ry="3.5"/>',
+  text:'<path class="f" d="M6 5h18v5h-6v15h-6V10H6z"/><path d="M6 5h18v5h-6v15h-6V10H6z"/>',
+  sketch:'<path class="f" d="M5 24l3-9 7-3 9 4-4 8z"/><path d="M5 24l3-9 7-3 9 4-4 8z"/><circle cx="5" cy="24" r="1.6" fill="currentColor"/><circle cx="8" cy="15" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="24" cy="16" r="1.6" fill="currentColor"/><circle cx="20" cy="24" r="1.6" fill="currentColor"/>',
 };
-const svgIcon = k => `<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${ICON[k]}</svg>`;
+const svgIcon = k => `<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 
 /* ---------- Document, maillages, historique ---------- */
 let doc = {v:1, objs:[], next:1};
@@ -413,7 +469,7 @@ function geoOf(n){
   else if (n.type === 'group') g = groupGeo(n);
   g.computeBoundingBox(); g.computeBoundingSphere();
   if (c) c.g.dispose();
-  cache.set(n.id, {k, g}); return g;
+  cache.set(n.id, {k, g}); if (c && c.e) c.e.dispose(); return g;
 }
 function groupGeo(n){
   let solids = [], holes = [];
@@ -430,16 +486,20 @@ function groupGeo(n){
 
 /* ---------- Scène 3D ---------- */
 const view = $('#view');
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 view.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const persp = new THREE.PerspectiveCamera(40, 1, 0.5, 5000); persp.up.set(0,0,1);
 const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -8000, 8000); ortho.up.set(0,0,1); ortho.userData.h = 300;
 let camera = persp;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 1.6));
-const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-120,-200,300); scene.add(sun);
-const fill = new THREE.DirectionalLight(0xffffff, .5); fill.position.set(200,150,80); scene.add(fill);
+/* éclairage studio : ciel doux + reflets d'une pièce claire + soleil qui porte les ombres */
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x7d8597, .7));
+const sun = new THREE.DirectionalLight(0xfff6ec, 1.9); sun.position.set(-110,-170,320); scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = .6; sun.shadow.radius = 4;
+const fill = new THREE.DirectionalLight(0xdfe8ff, .45); fill.position.set(220,160,90); scene.add(fill);
 const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enableDamping = true; orbit.dampingFactor = .15; orbit.screenSpacePanning = true;
 orbit.mouseButtons = {LEFT:THREE.MOUSE.ROTATE, MIDDLE:THREE.MOUSE.DOLLY, RIGHT:THREE.MOUSE.PAN};
@@ -447,45 +507,86 @@ const tc = new TransformControls(camera, renderer.domElement);
 tc.setTranslationSnap(1); tc.setRotationSnap(15*D2R); tc.setScaleSnap(.05); tc.setSize(.9);
 scene.add(tc);
 const pivot = new THREE.Object3D(); scene.add(pivot);
-const selBox = new THREE.Box3Helper(new THREE.Box3(), 0x2f45ff); selBox.visible = false; scene.add(selBox);
+const selBox = new THREE.Box3Helper(new THREE.Box3(), 0x3a4bff); selBox.material.transparent = true; selBox.material.opacity = .45; selBox.visible = false; scene.add(selBox);
 const world = new THREE.Group(); scene.add(world);
 let bed = [256,256,256], bedGroup = null, wire = false, need = true;
 
+function roundRect(w, h, r){ const s = new THREE.Shape(), x = -w/2, y = -h/2;
+  s.moveTo(x+r, y); s.lineTo(x+w-r, y); s.quadraticCurveTo(x+w, y, x+w, y+r); s.lineTo(x+w, y+h-r); s.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  s.lineTo(x+r, y+h); s.quadraticCurveTo(x, y+h, x, y+h-r); s.lineTo(x, y+r); s.quadraticCurveTo(x, y, x+r, y); return s; }
+let plateTex = null;
+function plateTexture(){ // grain fin d'un plateau texturé, dessiné une fois
+  if (plateTex) return plateTex;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 9000; i++){ const v = 110 + Math.random()*40 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(Math.random()*256, Math.random()*256, 1.4, 1.4); }
+  plateTex = new THREE.CanvasTexture(c); plateTex.wrapS = plateTex.wrapT = THREE.RepeatWrapping; plateTex.colorSpace = THREE.SRGBColorSpace; return plateTex;
+}
 function buildBed(){
   if (bedGroup){ scene.remove(bedGroup); bedGroup.traverse(o => o.geometry && o.geometry.dispose()); }
   bedGroup = new THREE.Group();
-  const [X,Y,Z] = bed, x0=-X/2, y0=-Y/2;
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(X,Y), new THREE.MeshBasicMaterial({color:dark()?0x22262d:0xffffff, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1}));
-  plate.position.z = -0.01; bedGroup.add(plate);
+  const [X,Y,Z] = bed, x0=-X/2, y0=-Y/2, D = dark(), M = 10;
+  // plaque : un peu plus grande que la zone d'impression, coins arrondis, grain fin
+  const tex = plateTexture(); tex.repeat.set((X+2*M)/40, (Y+2*M)/40);
+  const slab = new THREE.ExtrudeGeometry(roundRect(X+2*M, Y+2*M, 12), {depth:5, bevelEnabled:true, bevelThickness:1, bevelSize:1, bevelSegments:2, curveSegments:8});
+  slab.translate(0, 0, -6.05);
+  const uv = slab.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i)/40, uv.getY(i)/40);
+  const plate = new THREE.Mesh(slab, new THREE.MeshStandardMaterial({color:D?0x2b303a:0x3a404c, map:tex, roughness:.85, metalness:.15, envMapIntensity:.5}));
+  plate.receiveShadow = true; bedGroup.add(plate);
   const minor = [], major = [];
   for (let x=0; x<=X+1e-6; x+=10) (Math.round(x)%50===0 ? major : minor).push(x0+x,y0,0, x0+x,y0+Y,0);
   for (let y=0; y<=Y+1e-6; y+=10) (Math.round(y)%50===0 ? major : minor).push(x0,y0+y,0, x0+X,y0+y,0);
-  const lines = (arr, col) => { const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr,3)); return new THREE.LineSegments(g, new THREE.LineBasicMaterial({color:col})); };
-  bedGroup.add(lines(minor, dark()?0x30353e:0xe4e7ec), lines(major, dark()?0x464c58:0xc3c8d1));
-  bedGroup.add(lines([0,0,.02, 20,0,.02], 0xe0484d), lines([0,0,.02, 0,20,.02], 0x2e9d4f), lines([0,0,.02, 0,0,20], 0x2f6bff));
-  const vol = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(X,Y,Z)), new THREE.LineBasicMaterial({color:dark()?0x3a404b:0xc9ced8, transparent:true, opacity:.6}));
+  const lines = (arr, col, op = 1) => { const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr,3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({color:col, transparent:op<1, opacity:op})); l.position.z = .03; return l; };
+  bedGroup.add(lines(minor, 0xffffff, .07), lines(major, 0xffffff, .16));
+  bedGroup.add(lines([x0,y0,0, x0+X,y0,0, x0+X,y0,0, x0+X,y0+Y,0, x0+X,y0+Y,0, x0,y0+Y,0, x0,y0+Y,0, x0,y0,0], 0xffffff, .38));
+  bedGroup.add(lines([0,0,.02, 20,0,.02], 0xff5a5f), lines([0,0,.02, 0,20,.02], 0x2fc46b), lines([0,0,.02, 0,0,20], 0x4f7bff));
+  const vol = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(X,Y,Z)), new THREE.LineBasicMaterial({color:D?0x485063:0xaab2c2, transparent:true, opacity:.45}));
   vol.position.z = Z/2; bedGroup.add(vol); bedGroup.userData.vol = vol;
   scene.add(bedGroup);
-  scene.background = new THREE.Color(dark()?0x101216:0xe9edf3);
+  const sc = sun.shadow.camera, R = Math.max(X, Y)*.75 + 40; sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = 10; sc.far = 1200; sc.updateProjectionMatrix();
   need = true;
 }
 function dark(){ const t = document.documentElement.dataset.theme; return t ? t==='dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 
 const meshes = new Map();
-const holeMat = new THREE.MeshStandardMaterial({color:0xd22f4e, transparent:true, opacity:.32, depthWrite:false, roughness:.6});
+const holeMat = new THREE.MeshStandardMaterial({color:0xe0345a, transparent:true, opacity:.3, depthWrite:false, roughness:.6});
+const holeEdge = new THREE.LineBasicMaterial({color:0xe0345a, transparent:true, opacity:.7});
+const edgeMat = new THREE.LineBasicMaterial({color:0x000000, transparent:true, opacity:.22});
+const edgeSel = new THREE.LineBasicMaterial({color:0x3a4bff});
+const partMat = () => new THREE.MeshPhysicalMaterial({roughness:.42, metalness:0, clearcoat:.25, clearcoatRoughness:.5, envMapIntensity:.8});
+/* arêtes vives (angle > 25°) dessinées en fin trait, comme sur une pièce réelle */
+function edgesOf(n){ const c = cache.get(n.id); if (!c) return null;
+  if (c.e === undefined){ const g = c.g; c.e = g.attributes.position && g.attributes.position.count < 180000 ? creases(g.attributes.position.array, 25) : null; }
+  return c.e; }
+/* seules les arêtes partagées par deux faces formant un angle comptent : les coutures internes des opérations booléennes restent invisibles */
+function creases(a, deg){
+  const lim = Math.cos(deg*D2R), key = i => `${Math.round(a[i]*1e3)},${Math.round(a[i+1]*1e3)},${Math.round(a[i+2]*1e3)}`;
+  const seen = new Map(), out = [], A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  for (let i = 0; i < a.length; i += 9){
+    A.fromArray(a,i); B.fromArray(a,i+3); C.fromArray(a,i+6); const n = B.clone().sub(A).cross(C.clone().sub(A)); if (n.lengthSq() < 1e-12) continue; n.normalize();
+    const k = [key(i), key(i+3), key(i+6)], o = [i, i+3, i+6];
+    for (let j = 0; j < 3; j++){ const p = k[j], q = k[(j+1)%3], e = p < q ? p+'|'+q : q+'|'+p, f = seen.get(e);
+      if (f === undefined) seen.set(e, {n, a:o[j], b:o[(j+1)%3]});
+      else if (f && f.n.dot(n) < lim){ out.push(a[f.a],a[f.a+1],a[f.a+2], a[f.b],a[f.b+1],a[f.b+2]); seen.set(e, null); } }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3)); return g;
+}
 function sync(){
   const seen = new Set();
   for (const n of doc.objs){
     seen.add(n.id);
     let m = meshes.get(n.id);
-    if (!m){ m = new THREE.Mesh(undefined, new THREE.MeshStandardMaterial({roughness:.55, metalness:.02})); m.userData.id = n.id; world.add(m); meshes.set(n.id, m); }
+    if (!m){ m = new THREE.Mesh(undefined, partMat()); m.userData.id = n.id; m.castShadow = true; m.receiveShadow = true;
+      const ed = new THREE.LineSegments(undefined, edgeMat); ed.raycast = () => {}; m.add(ed); m.userData.ed = ed; world.add(m); meshes.set(n.id, m); }
     m.geometry = geoOf(n);
+    const eg = edgesOf(n), ed = m.userData.ed; if (eg){ ed.geometry = eg; ed.visible = true; } else ed.visible = false;
     m.position.set(...n.p); m.rotation.set(n.r[0]*D2R, n.r[1]*D2R, n.r[2]*D2R); m.scale.set(...n.s);
     const isSel = sel.includes(n.id);
-    if (n.hole){ m.material = holeMat; m.renderOrder = 2; }
+    if (n.hole){ m.material = holeMat; m.renderOrder = 2; m.castShadow = false; ed.material = isSel ? edgeSel : holeEdge; }
     else {
-      if (m.material === holeMat) m.material = new THREE.MeshStandardMaterial({roughness:.55, metalness:.02});
-      m.material.color.set(n.c); m.material.emissive.set(isSel ? 0x2f45ff : 0x000000); m.material.emissiveIntensity = isSel ? .22 : 0; m.material.wireframe = wire; m.renderOrder = 0;
+      if (m.material === holeMat) m.material = partMat();
+      m.material.color.set(n.c); m.material.emissive.set(isSel ? 0x3a4bff : 0x000000); m.material.emissiveIntensity = isSel ? .16 : 0; m.material.wireframe = wire; m.renderOrder = 0; m.castShadow = true;
+      ed.material = isSel ? edgeSel : edgeMat;
     }
     m.visible = !n.hidden;
   }
@@ -694,7 +795,7 @@ function renderSide(){
     h += `<h2>Objet</h2>
     <div class="row"><label for="nm">Nom</label><input type="text" id="nm" data-k="name" value="${esc(n.name)}"></div>
     <div class="row"><label>Type</label><div class="seg"><button data-a="solid" class="${n.hole?'':'on'}">Solide</button><button data-a="hole" class="h ${n.hole?'on':''}">Trou</button></div></div>
-    ${n.hole?'':`<div class="row"><label>Couleur</label><div class="sw">${FIL.map(c=>`<button data-col="${c}" style="background:${c}" title="${c}"></button>`).join('')}<input type="color" data-k="c" value="${esc(n.c)}" title="Autre couleur"></div></div>`}`;
+    ${n.hole?'':`<div class="row"><label>Couleur</label><div class="sw">${FIL.map(c=>`<button data-col="${c}" class="${c.toLowerCase()===String(n.c).toLowerCase()?'cur':''}" style="background:${c}" title="${c}"></button>`).join('')}<input type="color" data-k="c" value="${esc(n.c)}" title="Autre couleur"></div></div>`}`;
     if (PRIMS[n.type]){
       h += `<h2>Dimensions de la forme (mm)</h2>`;
       const L = PRIMS[n.type].l;
@@ -711,7 +812,7 @@ function renderSide(){
       <button class="b" data-a="floor" title="P">Poser sur le plateau</button><button class="b" data-a="drop" title="D : descend jusqu'à l'objet du dessous">Faire tomber</button><button class="b" data-a="flat" title="L">Poser sur une face</button><button class="b" data-a="center">Centrer</button>
       <button class="b" data-a="dup">Dupliquer</button><button class="b" data-a="mx">Miroir X</button><button class="b" data-a="my">Miroir Y</button><button class="b" data-a="mz">Miroir Z</button>
       ${n.type==='group'?'<button class="b" data-a="ungroup">Dégrouper</button>':''}${n.type!=='mesh'&&n.type==='group'?'<button class="b" data-a="bake">Figer en maillage</button>':''}
-      <button class="b" data-a="lock">${n.locked?'Déverrouiller':'Verrouiller'}</button><button class="b" data-a="del" style="color:var(--hole)">Supprimer</button></div>
+      <button class="b" data-a="lock">${n.locked?'Déverrouiller':'Verrouiller'}</button><button class="b danger" data-a="del">Supprimer</button></div>
     ${n.hole ? '' : `<h2>Couper à une hauteur</h2>
     <div class="row"><label>Hauteur Z</label><input type="text" inputmode="decimal" class="num" data-step="1" data-cut value="${fmtIn(cutZ ?? (b.isEmpty() ? 0 : (b.min.z+b.max.z)/2))}" title="Hauteur de coupe en mm depuis le plateau"></div>
     <div class="acts"><button class="b" data-a="cut">Couper</button><button class="b" data-a="cutflip" title="Le haut est retourné et posé à côté, prêt à imprimer">Couper et retourner le haut</button></div>`}
@@ -728,9 +829,9 @@ function renderSide(){
     <p class="note">« Soustraire » garde le premier objet choisi et creuse avec les autres.</p>
     <h2>Aligner</h2>
     ${['X','Y','Z'].map((a,i)=>`<div class="row"><label>${a}</label><div class="seg"><button data-al="${i},-1">${i===2?'Bas':'Min'}</button><button data-al="${i},0">Centre</button><button data-al="${i},1">${i===2?'Haut':'Max'}</button></div></div>`).join('')}
-    <h2>Actions</h2><div class="acts"><button class="b" data-a="floor">Poser sur le plateau</button><button class="b" data-a="center">Centrer</button><button class="b" data-a="dup">Dupliquer</button><button class="b" data-a="hole">Mettre en trou</button><button class="b" data-a="solid">Mettre en solide</button><button class="b" data-a="del" style="color:var(--hole)">Supprimer</button></div>`;
+    <h2>Actions</h2><div class="acts"><button class="b" data-a="floor">Poser sur le plateau</button><button class="b" data-a="center">Centrer</button><button class="b" data-a="dup">Dupliquer</button><button class="b" data-a="hole">Mettre en trou</button><button class="b" data-a="solid">Mettre en solide</button><button class="b danger" data-a="del">Supprimer</button></div>`;
   } else {
-    h += `<h2>Pour commencer</h2><p class="note">Clique une forme à gauche, puis règle ses cotes ici. Glisse les flèches pour déplacer, <kbd>Shift</kbd>+clic pour choisir plusieurs objets et les grouper. Un objet en <b style="color:var(--hole)">trou</b> creuse les solides avec lesquels il est groupé.</p>`;
+    h += `<div class="intro"><b>Pour commencer</b><p class="note" style="margin:0">Clique une forme à gauche, puis règle ses cotes ici. Glisse les flèches pour déplacer, <kbd>Shift</kbd>+clic pour choisir plusieurs objets et les grouper. Un objet en <span style="color:var(--hole);font-weight:600">trou</span> creuse les solides avec lesquels il est groupé.</p></div>`;
   }
   h += `<h2>Objets (${doc.objs.length})</h2><div id="list">${doc.objs.length ? doc.objs.map(o => `<div class="it ${sel.includes(o.id)?'sel':''}" data-id="${o.id}"><i style="background:${o.hole?'transparent;border:2px dashed var(--hole)':esc(o.c)}"></i><span>${esc(o.name)}${o.locked?' 🔒︎':''}</span><button data-eye="${o.id}" title="${o.hidden?'Afficher':'Masquer'}">${o.hidden?'◌':'●'}</button></div>`).join('') : '<div class="empty">Plateau vide</div>'}</div>`;
   side.innerHTML = h;
@@ -913,8 +1014,8 @@ async function importFiles(files){
 
 /* ---------- Interface ---------- */
 let toastT; function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3200); }
-$('#rail').innerHTML = Object.entries(PRIMS).filter(([,P]) => !P.hide).map(([k,P]) => `<button class="tool" data-add="${k}" title="Ajouter : ${P.n}">${svgIcon(k)}${P.n}</button>`).join('') +
-  `<button class="tool hole" data-add="cyl" data-hole="1" title="Ajouter un trou rond">${svgIcon('cyl')}Trou rond</button><button class="tool hole" data-add="box" data-hole="1" title="Ajouter un trou carré">${svgIcon('box')}Trou carré</button><button class="tool" data-sketch="1" title="Dessiner un profil à extruder ou à faire tourner">${svgIcon('sketch')}Esquisse</button>`;
+$('#rail').innerHTML = '<h4>Formes</h4>' + Object.entries(PRIMS).filter(([,P]) => !P.hide).map(([k,P]) => `<button class="tool" data-add="${k}" title="Ajouter : ${P.n}">${svgIcon(k)}${P.n}</button>`).join('') +
+  `<h4>Trous</h4><button class="tool hole" data-add="cyl" data-hole="1" title="Ajouter un trou rond">${svgIcon('cyl')}Trou rond</button><button class="tool hole" data-add="box" data-hole="1" title="Ajouter un trou carré">${svgIcon('box')}Trou carré</button><h4>Dessin</h4><button class="tool" data-sketch="1" title="Dessiner un profil à extruder ou à faire tourner">${svgIcon('sketch')}Esquisse</button>`;
 $('#rail').addEventListener('click', e => { if (e.target.closest('[data-sketch]')) return openSketch(null); const t = e.target.closest('[data-add]'); if (!t) return; const n = newNode(t.dataset.add); if (t.dataset.hole){ n.hole = true; n.name = 'Trou ' + (doc.objs.filter(o=>o.hole).length+1); if (n.type==='cyl') n.prm.r = 3; } placeFree(n); doc.objs.push(n); sel = [n.id]; commit(); });
 $('#gz').addEventListener('click', e => { const m = e.target.closest('[data-m]')?.dataset.m; if (m) setMode(m); });
 function setMode(m){ tc.setMode(m); document.querySelectorAll('#gz .b').forEach(b => b.classList.toggle('on', b.dataset.m === m)); placePivot(); need = true; }
@@ -930,8 +1031,8 @@ $('#bChkExport').onclick = () => { $('#chk').hidden = true; exportAs('3mf'); };
 $('#bWire').addEventListener('click', e => { wire = !wire; e.target.classList.toggle('on', wire); sync(); });
 $('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
 $('#bGroup').onclick = () => group('union'); $('#bSub').onclick = () => group('sub'); $('#bInter').onclick = () => group('inter'); $('#bUngroup').onclick = ungroup;
-$('#bNew').onclick = () => { if (doc.objs.length && !$('#bNew').dataset.sure){ $('#bNew').dataset.sure = 1; $('#bNew').textContent = 'Vraiment ?'; setTimeout(() => { delete $('#bNew').dataset.sure; $('#bNew').textContent = 'Nouveau'; }, 3000); return; }
-  delete $('#bNew').dataset.sure; $('#bNew').textContent = 'Nouveau'; doc = {v:1, objs:[], next:1, bed}; sel = []; commit(); };
+$('#bNew').onclick = () => { if (doc.objs.length && !$('#bNew').dataset.sure){ $('#bNew').dataset.sure = 1; $('#bNew .lbl').textContent = 'Vraiment ?'; $('#bNew').classList.add('on'); setTimeout(() => { delete $('#bNew').dataset.sure; $('#bNew .lbl').textContent = 'Nouveau'; $('#bNew').classList.remove('on'); }, 3000); return; }
+  delete $('#bNew').dataset.sure; $('#bNew .lbl').textContent = 'Nouveau'; $('#bNew').classList.remove('on'); doc = {v:1, objs:[], next:1, bed}; sel = []; commit(); };
 $('#bOpen').onclick = () => $('#file').click();
 $('#file').onchange = e => { importFiles([...e.target.files]); e.target.value = ''; };
 $('#bSave').onclick = () => saveFile('projet-atelier3d.json', serialize());
@@ -940,7 +1041,7 @@ $('#help').onclick = e => { if (e.target.id === 'help') $('#help').hidden = true
 $('#bExport').onclick = e => {
   const old = document.querySelector('.menu'); if (old) return old.remove();
   const m = document.createElement('div'); m.className = 'menu';
-  const r = e.target.getBoundingClientRect(); m.style.left = Math.min(r.left, innerWidth-240)+'px'; m.style.top = r.bottom+4+'px';
+  const r = $('#bExport').getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.right-250, innerWidth-260))+'px'; m.style.top = r.bottom+4+'px';
   m.innerHTML = `<button class="b" data-f="stl">STL<small>le plus courant, toutes les trancheuses</small></button><button class="b" data-f="3mf">3MF<small>plusieurs pièces, unités en mm</small></button><button class="b" data-f="obj">OBJ<small>pour d'autres logiciels 3D</small></button><small style="padding:6px 9px;max-width:240px">${sel.length ? 'Exporte la sélection.' : 'Exporte tout le plateau.'} Les trous seuls sont ignorés.</small>${(() => { const w = []; const nh = doc.objs.filter(o => o.hole && !o.hidden).length; if (nh) w.push(`${nh} trou${nh>1?'s':''} pas groupé${nh>1?'s':''} : il${nh>1?'s':''} ne percer${nh>1?'ont':'a'} rien`); if (outOfBed()) w.push('Ça dépasse du plateau choisi'); return w.length ? `<small class="warnx">⚠ ${w.join('<br>⚠ ')}</small><button class="b" data-f="check">Vérifier l'impression…<small>bilan complet avant d'exporter</small></button>` : ''; })()}`;
   m.onclick = ev => { const f = ev.target.closest('[data-f]')?.dataset.f; if (f){ m.remove(); f === 'check' ? openCheck() : exportAs(f); } };
   document.body.append(m); setTimeout(() => addEventListener('pointerdown', function c(ev){ if (!m.contains(ev.target)){ m.remove(); removeEventListener('pointerdown', c); } }), 0);
@@ -1274,7 +1375,19 @@ const ro = new ResizeObserver(resize); ro.observe(view);
 orbit.addEventListener('change', () => need = true); tc.addEventListener('change', () => need = true);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', buildBed);
 new MutationObserver(buildBed).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
-(function loop(){ requestAnimationFrame(loop); orbit.update(); if (need){ need = false; if (meas.on) measureLabel(); renderer.render(scene, camera); } })();
+/* boussole d'orientation : les trois axes vus depuis la caméra ; un clic sur une bulle place la vue */
+const GZ = [['X',[1,0,0],'#e5484d','right'],['Y',[0,1,0],'#1f9d55','back'],['Z',[0,0,1],'#3a6bff','top'],['-X',[-1,0,0],'#e5484d','left'],['-Y',[0,-1,0],'#1f9d55','front'],['-Z',[0,0,-1],'#3a6bff','bottom']];
+let gzKey = '';
+function drawGizmo(){
+  const q = camera.quaternion.clone().invert(), k = q.toArray().map(v => v.toFixed(3)).join();
+  if (k === gzKey) return; gzKey = k;
+  const pts = GZ.map(([l, v, c, view]) => { const p = new THREE.Vector3(...v).applyQuaternion(q); return {l, c, view, x: p.x*30, y: -p.y*30, z: p.z}; }).sort((a, b) => a.z - b.z);
+  $('#gizmo').innerHTML = pts.map(p => { const neg = p.l[0] === '-';
+    return (neg ? '' : `<line x1="0" y1="0" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${p.c}" stroke-width="2" stroke-linecap="round" opacity="${p.z < 0 ? .45 : 1}"/>`) +
+      `<g data-view="${p.view}" style="color:${p.c};cursor:pointer;opacity:${p.z < -.2 && neg ? .55 : 1}">${neg ? `<circle class="n" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6"/>` : `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="9" fill="${p.c}"/><text x="${p.x.toFixed(1)}" y="${(p.y+3.5).toFixed(1)}" text-anchor="middle">${p.l}</text>`}<title>${{right:'Vue de droite',left:'Vue de gauche',back:'Vue arrière',front:'Vue de face',top:'Vue de dessus',bottom:'Vue de dessous'}[p.view]}</title></g>`; }).join('');
+}
+$('#gizmo').addEventListener('click', e => { const v = e.target.closest('[data-view]')?.dataset.view; if (v) setView(v); else setView('iso'); });
+(function loop(){ requestAnimationFrame(loop); orbit.update(); if (need){ need = false; if (meas.on) measureLabel(); renderer.render(scene, camera); drawGizmo(); } })();
 
 /* ---------- Démarrage : projet gardé, sinon un exemple ---------- */
 function example(){
